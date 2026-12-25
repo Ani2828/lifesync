@@ -1,0 +1,445 @@
+/* LifeSync Growing XP Worlds — Editorial Pinterest styling + reduced-motion safe */
+
+.world-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  margin-top: 14px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.world-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.world-header-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.world-header-copy h3 {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.world-header-copy p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.world-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.world-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.world-tabs button:hover {
+  color: var(--ink);
+}
+
+.world-tabs button.is-active {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* Shared world layout (used inside GrowingWorldCard & WorldsPage) */
+.world-body .lotus-garden-card {
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.world-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.world-canvas-wrap {
+  width: 100%;
+  min-width: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.world-canvas-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.world-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.world-info-col h3 {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.world-info-col p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.world-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.world-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stage / Assembly Checklist */
+.world-checklist {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.world-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.world-step.is-unlocked {
+  color: var(--ink);
+  border-color: var(--yellow-border);
+  background: var(--yellow-soft);
+}
+
+.world-step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  flex-shrink: 0;
+}
+
+.world-step.is-unlocked .world-step-dot {
+  background: var(--red);
+}
+
+.world-step small {
+  margin-left: auto;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--subtle);
+}
+
+/* Garage Storage Grid */
+.garage-storage {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.garage-storage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.garage-storage-head span {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.garage-bays {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+}
+
+.garage-bay-card {
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.garage-bay-card strong {
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.garage-bay-card small {
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.garage-bay-empty {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Worlds Page */
+.worlds-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.worlds-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.world-choice-card {
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.world-choice-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.world-choice-card.is-selected {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red), var(--shadow-card);
+}
+
+.world-choice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.world-choice-badge {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: var(--red);
+}
+
+.world-choice-card h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-editorial);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.world-choice-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.world-choice-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--yellow-deep);
+}
+
+/* Mobile Bottom Navigation Bar */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .main-content {
+    padding-bottom: 78px;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface-sidebar);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(12px);
+  }
+
+  .mobile-bottom-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .mobile-bottom-item.is-active {
+    color: var(--red-deep);
+    background: var(--red-soft);
+  }
+
+  .undo-toast {
+    bottom: 84px;
+  }
+}
+
+@media (max-width: 900px) {
+  .world-stage-grid,
+  .worlds-picker-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Gentle SVG motion for Anime World & Car Garage */
+.anime-scarf {
+  transform-origin: 184px 104px;
+  animation: ls-scarf 2.8s ease-in-out infinite;
+}
+
+.anime-petal {
+  animation: ls-petal-drift 5.2s ease-in-out infinite;
+}
+
+.anime-petal.p2 { animation-delay: 1.4s; }
+.anime-petal.p3 { animation-delay: 2.7s; }
+
+.car-headlight-beam {
+  animation: ls-beam-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes ls-scarf {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg); }
+}
+
+@keyframes ls-petal-drift {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0.85; }
+  50% { transform: translate(-12px, 14px) rotate(120deg); opacity: 0.95; }
+  100% { transform: translate(-22px, 28px) rotate(240deg); opacity: 0; }
+}
+
+@keyframes ls-beam-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.52; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anime-scarf,
+  .anime-petal,
+  .car-headlight-beam {
+    animation: none;
+  }
+
+  .world-choice-card:hover {
+    transform: none;
+  }
+}

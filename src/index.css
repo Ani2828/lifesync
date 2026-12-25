@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #47333a;
+  background: #fbf8f4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --canvas: #fbf8f4;
+  --surface: #fffdfb;
+  --berry: #563542;
+  --berry-deep: #482c38;
+  --rose: #ae6979;
+  --rose-soft: #f4e7e8;
+  --ink: #47333a;
+  --muted: #95878a;
+  --line: #eee7e2;
+  --green: #72846d;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #aa6171; outline-offset: 3px; }
+#root { min-height: 100vh; }
+::selection { background: #ecd8db; color: #482c38; }

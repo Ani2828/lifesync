@@ -1,0 +1,730 @@
+/* LifeSync Curated Pinterest-Aesthetic Theme System */
+/* Editorial serif headings + warm paper textures + refined matte accents + crisp Lucide icons. */
+/* Presets: crimson (default Red/Yellow/Black/White), espresso, linen, cherry. Each supports Light & Dark. */
+
+:root {
+  --font-editorial: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-ui: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Preset 1 (Default): Editorial Crimson, Ochre & Ink (refined Red / Yellow / Black & White) */
+:root[data-preset="crimson"],
+:root:not([data-preset]) {
+  --red: #b8292f;
+  --red-deep: #941f25;
+  --red-soft: #f9eded;
+  --red-border: #e8c7c8;
+  --yellow: #d9a416;
+  --yellow-deep: #8c6405;
+  --yellow-soft: #faf4e1;
+  --yellow-border: #ead79d;
+  --canvas: #f8f6f2;
+  --surface: #fffefe;
+  --surface-alt: #f2eee7;
+  --surface-hover: #eae4da;
+  --surface-sidebar: #f5f2ec;
+  --surface-topbar: rgba(248, 246, 242, 0.9);
+  --line: #e4ddd2;
+  --line-strong: #d3c9bb;
+  --ink: #1a1817;
+  --ink-soft: #332f2c;
+  --muted: #615953;
+  --subtle: #827870;
+}
+
+:root[data-theme="dark"][data-preset="crimson"],
+:root[data-theme="dark"]:not([data-preset]) {
+  --red: #c93b3f;
+  --red-deep: #ee7d80;
+  --red-soft: rgba(201, 59, 63, 0.16);
+  --red-border: rgba(201, 59, 63, 0.36);
+  --yellow: #e2b53b;
+  --yellow-deep: #f0cf6e;
+  --yellow-soft: rgba(226, 181, 59, 0.14);
+  --yellow-border: rgba(226, 181, 59, 0.34);
+  --canvas: #0f0f10;
+  --surface: #171718;
+  --surface-alt: #202022;
+  --surface-hover: #29292c;
+  --surface-sidebar: #131314;
+  --surface-topbar: rgba(15, 15, 16, 0.9);
+  --line: #2a292b;
+  --line-strong: #3d3b3f;
+  --ink: #f4f1ec;
+  --ink-soft: #ddd8d0;
+  --muted: #aba49b;
+  --subtle: #867f77;
+}
+
+/* Preset 2: Espresso & Cream (Classic cozy Pinterest board) */
+:root[data-preset="espresso"] {
+  --red: #a8543d;
+  --red-deep: #853d2b;
+  --red-soft: #f6ebe6;
+  --red-border: #e4cabf;
+  --yellow: #c48d3b;
+  --yellow-deep: #7f571d;
+  --yellow-soft: #f8f1e4;
+  --yellow-border: #e6d4b3;
+  --canvas: #f7f1e8;
+  --surface: #fffdf9;
+  --surface-alt: #efe6da;
+  --surface-hover: #e7dbcb;
+  --surface-sidebar: #f3ebdf;
+  --surface-topbar: rgba(247, 241, 232, 0.9);
+  --line: #e2d5c4;
+  --line-strong: #d0bfa9;
+  --ink: #2b1f18;
+  --ink-soft: #46352b;
+  --muted: #705c4f;
+  --subtle: #927e70;
+}
+
+:root[data-theme="dark"][data-preset="espresso"] {
+  --red: #c96f55;
+  --red-deep: #e7a08a;
+  --red-soft: rgba(201, 111, 85, 0.16);
+  --red-border: rgba(201, 111, 85, 0.36);
+  --yellow: #d9a85c;
+  --yellow-deep: #ecc889;
+  --yellow-soft: rgba(217, 168, 92, 0.14);
+  --yellow-border: rgba(217, 168, 92, 0.34);
+  --canvas: #15110e;
+  --surface: #1e1814;
+  --surface-alt: #28201b;
+  --surface-hover: #322922;
+  --surface-sidebar: #181310;
+  --surface-topbar: rgba(21, 17, 14, 0.9);
+  --line: #342a23;
+  --line-strong: #473a31;
+  --ink: #f5ede3;
+  --ink-soft: #e0d3c3;
+  --muted: #b39f8c;
+  --subtle: #8d7a69;
+}
+
+/* Preset 3: Olive & Linen (Kinfolk / Japandi Pinterest aesthetic) */
+:root[data-preset="linen"] {
+  --red: #526344;
+  --red-deep: #3d4b31;
+  --red-soft: #eef1e9;
+  --red-border: #ced7c3;
+  --yellow: #b68f4b;
+  --yellow-deep: #7a5c28;
+  --yellow-soft: #f5f0e3;
+  --yellow-border: #dfd2b2;
+  --canvas: #f4f3ee;
+  --surface: #fcfcf9;
+  --surface-alt: #ebe9e0;
+  --surface-hover: #e2dfd3;
+  --surface-sidebar: #efeee7;
+  --surface-topbar: rgba(244, 243, 238, 0.9);
+  --line: #dcd9cd;
+  --line-strong: #c8c4b5;
+  --ink: #22261e;
+  --ink-soft: #3b4034;
+  --muted: #62675a;
+  --subtle: #83887a;
+}
+
+:root[data-theme="dark"][data-preset="linen"] {
+  --red: #7f976a;
+  --red-deep: #a9bf94;
+  --red-soft: rgba(127, 151, 106, 0.16);
+  --red-border: rgba(127, 151, 106, 0.36);
+  --yellow: #d1ad69;
+  --yellow-deep: #e6c990;
+  --yellow-soft: rgba(209, 173, 105, 0.14);
+  --yellow-border: rgba(209, 173, 105, 0.34);
+  --canvas: #121410;
+  --surface: #1a1d17;
+  --surface-alt: #23271f;
+  --surface-hover: #2d3228;
+  --surface-sidebar: #151813;
+  --surface-topbar: rgba(18, 20, 16, 0.9);
+  --line: #2e3329;
+  --line-strong: #41483b;
+  --ink: #eff1ea;
+  --ink-soft: #d7dbd0;
+  --muted: #a3a99a;
+  --subtle: #7f8576;
+}
+
+/* Preset 4: Dusty Cherry & Paper (Editorial magazine scrapbook aesthetic) */
+:root[data-preset="cherry"] {
+  --red: #8e4252;
+  --red-deep: #6f313e;
+  --red-soft: #f5eaed;
+  --red-border: #dfc5cc;
+  --yellow: #b69462;
+  --yellow-deep: #7a5f36;
+  --yellow-soft: #f7f2e9;
+  --yellow-border: #e1d4be;
+  --canvas: #f8f4f1;
+  --surface: #fffdfc;
+  --surface-alt: #f0e9e4;
+  --surface-hover: #e7ddd6;
+  --surface-sidebar: #f4eeea;
+  --surface-topbar: rgba(248, 244, 241, 0.9);
+  --line: #e3dad4;
+  --line-strong: #d1c4bc;
+  --ink: #2a2022;
+  --ink-soft: #47363a;
+  --muted: #6f5c60;
+  --subtle: #917e82;
+}
+
+:root[data-theme="dark"][data-preset="cherry"] {
+  --red: #b86778;
+  --red-deep: #dea1ae;
+  --red-soft: rgba(184, 103, 120, 0.17);
+  --red-border: rgba(184, 103, 120, 0.36);
+  --yellow: #d3b382;
+  --yellow-deep: #e8cfa5;
+  --yellow-soft: rgba(211, 179, 130, 0.14);
+  --yellow-border: rgba(211, 179, 130, 0.34);
+  --canvas: #161113;
+  --surface: #1f181b;
+  --surface-alt: #292024;
+  --surface-hover: #33282d;
+  --surface-sidebar: #1a1416;
+  --surface-topbar: rgba(22, 17, 19, 0.9);
+  --line: #362a2f;
+  --line-strong: #4a3a41;
+  --ink: #f6f0f1;
+  --ink-soft: #e0d4d7;
+  --muted: #b39fa4;
+  --subtle: #8e7b80;
+}
+
+/* Re-bind alias tokens & typography globally for editorial Pinterest feel */
+:root,
+:root[data-theme="dark"] {
+  --coral: var(--red);
+  --coral-deep: var(--red-deep);
+  --coral-soft: var(--red-soft);
+  --coral-border: var(--red-border);
+  --mango: var(--yellow);
+  --mango-deep: var(--yellow-deep);
+  --mango-soft: var(--yellow-soft);
+  --mango-border: var(--yellow-border);
+  --sun: var(--yellow);
+  --chart-grid: var(--line);
+  --chart-axis: var(--muted);
+  --tooltip-bg: var(--surface);
+  --tooltip-border: var(--line-strong);
+  --tooltip-ink: var(--ink);
+  --radius-card: 20px;
+  --shadow-card: 0 1px 2px rgba(24, 18, 14, 0.04), 0 8px 24px rgba(24, 18, 14, 0.045);
+  --shadow-hover: 0 12px 30px rgba(24, 18, 14, 0.08);
+  --shadow-coral: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme="dark"] {
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.34);
+  --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.48);
+}
+
+/* Editorial serif headings + crisp humanist UI body */
+.welcome-section h1,
+.page-intro h1,
+.health-hero h1,
+.library-hero h1,
+.money-hero h1,
+.growth-hero h1,
+.reminders-hero h1,
+.connections-hero h1,
+.analytics-hero h1,
+.pinterest-hub-hero h1,
+.vision-hero h1,
+.panel-heading h3,
+.insight-heading h3,
+.visual-card-head h3,
+.lotus-garden-copy h3,
+.week-card-heading h2,
+.month-heading h2,
+.goal-intro h2,
+.goal-card h3,
+.health-card h2,
+.library-book h2,
+.piggy-card h2,
+.connection-section-head h2,
+.modal-heading h2 {
+  font-family: var(--font-editorial);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.brand {
+  font-family: var(--font-editorial);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  border-radius: 10px;
+}
+
+/* Subtle paper warmth on main cards — calmer, tackier-free */
+.panel,
+.stat-card,
+.week-card,
+.health-card,
+.library-book,
+.money-stat,
+.piggy-card,
+.money-import,
+.growth-card,
+.vision-card,
+.goal-card,
+.analytics-stat,
+.lotus-garden-card,
+.bookshelf-card,
+.bookverse-banner,
+.bookverse-reading-preview,
+.bookverse-shelf-section,
+.connection-setup-card,
+.connection-auth-card,
+.connection-account-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.xp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-theme="light"] .xp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.xp-card .xp-row strong {
+  color: var(--ink);
+  font-family: var(--font-editorial);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.xp-card .xp-row span {
+  color: var(--red-deep);
+}
+
+.xp-card small {
+  color: var(--muted);
+}
+
+.xp-flower {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: var(--red);
+}
+
+.xp-track {
+  background: var(--surface-alt);
+}
+
+.xp-track div {
+  background: var(--yellow);
+}
+
+/* Subtle pin-board swatch picker in topbar */
+.preset-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.preset-swatch {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.preset-swatch:hover {
+  transform: scale(1.16);
+}
+
+.preset-swatch.is-active {
+  border-color: var(--ink);
+  transform: scale(1.14);
+}
+
+/* Refine primary pill buttons to calm matte editorial look */
+.primary-action,
+.save-button,
+.health-primary,
+.connection-accept,
+.bookverse-open,
+.placeholder-panel button {
+  background: var(--red);
+  color: #fffdfb;
+  box-shadow: none;
+  border: 1px solid transparent;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.add-button {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.add-button:hover {
+  background: var(--red);
+  color: #fff;
+}
+
+.range-filter button.is-active {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.nav-item.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), inset 0 0 0 1px var(--line);
+}
+
+.nav-item.active .nav-dot {
+  background: var(--red);
+}
+
+.theme-toggle {
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.week-day.selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.week-day.selected small,
+.week-day.selected strong,
+.week-day.selected span {
+  color: var(--surface);
+}
+
+.library-filters button.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.tasks-panel .task-list > .task-item {
+  border-left: 3px solid var(--yellow);
+  background: var(--surface-alt);
+}
+
+.tasks-panel .task-list > .task-item.task-done {
+  border-left-color: var(--red);
+}
+
+.lotus-scene-wrap {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.undo-toast {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--line);
+}
+
+.undo-action {
+  background: var(--yellow);
+  color: #161412;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .breadcrumb {
+    font-size: 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .breadcrumb span {
+    display: none;
+  }
+
+  .breadcrumb strong {
+    font-size: 13px;
+  }
+
+  .top-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .top-actions .top-avatar,
+  .top-actions .icon-button:not(.notification-button) {
+    display: none;
+  }
+
+  .theme-toggle {
+    padding: 0 8px;
+  }
+
+  .theme-toggle-label {
+    display: none;
+  }
+
+  .preset-picker {
+    gap: 5px;
+    padding: 0 8px;
+    height: 34px;
+  }
+
+  .preset-swatch {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preset-swatch {
+    transition: none;
+  }
+
+  .preset-swatch:hover,
+  .preset-swatch.is-active {
+    transform: none;
+  }
+}
+
+/* Vision Board contrast & editorial card polish across all presets */
+.vision-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.vision-card h2,
+.vision-card h3 {
+  color: var(--ink);
+  font-family: var(--font-editorial);
+}
+
+.vision-card p,
+.vision-card-footer {
+  color: var(--muted);
+}
+
+.vision-add-card {
+  background: var(--surface-alt);
+  border: 1px dashed var(--line-strong);
+  color: var(--ink);
+}
+
+.vision-add-card strong {
+  color: var(--ink);
+}
+
+.vision-add-card small {
+  color: var(--muted);
+}
+
+.vision-add-card:hover {
+  border-color: var(--red);
+  background: var(--surface-hover);
+}
+
+.vision-footer {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.vision-footer svg {
+  color: var(--red);
+}
+
+.vision-card-top button {
+  color: var(--muted);
+}
+
+.vision-card-top button:hover {
+  color: var(--red-deep);
+  background: var(--red-soft);
+}
+
+/* Accessibility skip link & keyboard focus rings */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 14px;
+  z-index: 120;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Topbar Notifications popover */
+.notif-wrap {
+  position: relative;
+}
+
+.notif-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+}
+
+.notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.notif-head button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  border-radius: 8px;
+}
+
+.notif-head button:hover {
+  color: var(--ink);
+  background: var(--surface-alt);
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notif-item {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notif-item:hover {
+  border-color: var(--line-strong);
+}
+
+.notif-item span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notif-item small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.notif-empty {
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Quick Jump Search Modal */
+.search-modal {
+  gap: 12px;
+}
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.search-result-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.search-result-row:hover {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.search-result-row span {
+  flex: 1;
+}
+
+.search-result-row small {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

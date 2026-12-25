@@ -1,0 +1,12 @@
+/* Playful micro-animations — unified visual tokens now live in src/theme.css */
+.task-check:active {
+  animation: tick 0.36s ease-out;
+}
+
+@keyframes tick {
+  50% { transform: scale(1.45) rotate(-10deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-check:active { animation: none; }
+}
