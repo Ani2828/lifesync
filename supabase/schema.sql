@@ -14,11 +14,24 @@ as $$
 declare
   requested_username text;
   requested_name text;
+  email_prefix text;
+  candidate text;
 begin
   requested_username := lower(coalesce(new.raw_user_meta_data ->> 'username', ''));
-  requested_name := trim(coalesce(new.raw_user_meta_data ->> 'display_name', ''));
+  requested_name := trim(coalesce(
+    nullif(new.raw_user_meta_data ->> 'display_name', ''),
+    nullif(new.raw_user_meta_data ->> 'full_name', ''),
+    nullif(new.raw_user_meta_data ->> 'name', ''),
+    ''
+  ));
   if requested_username !~ '^[a-z0-9_]{3,24}$' then
-    requested_username := 'member_' || left(replace(new.id::text, '-', ''), 8);
+    email_prefix := regexp_replace(lower(split_part(coalesce(new.email, 'member'), '@', 1)), '[^a-z0-9_]+', '_', 'g');
+    email_prefix := trim(both '_' from left(email_prefix, 14));
+    if length(email_prefix) < 3 then
+      email_prefix := 'member';
+    end if;
+    candidate := left(email_prefix || '_' || left(replace(new.id::text, '-', ''), 6), 24);
+    requested_username := candidate;
   end if;
   insert into public.profiles (id, username, display_name)
   values (new.id, requested_username, coalesce(nullif(requested_name, ''), requested_username))

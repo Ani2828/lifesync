@@ -9,6 +9,7 @@ import {
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import ConnectionsPage from './ConnectionsPage'
 import { OfflineBanner } from './AppStates'
+import { getUserDisplayLabel, hasSyncConsent, readSession, subscribeSyncStatus, type LifeSyncSession, type SyncState } from './lib/supabase'
 import IconToken, { iconChoices } from './components/IconToken'
 import ProgressRing from './components/visuals/ProgressRing'
 import WaterGlass from './components/visuals/WaterGlass'
@@ -543,6 +544,17 @@ function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [notifOpen, setNotifOpen] = useState(false)
+  const [accountSession, setAccountSession] = useState<LifeSyncSession | null>(() => readSession())
+  const [syncState, setSyncState] = useState<SyncState>('local')
+  useEffect(() => {
+    const syncSession = () => setAccountSession(readSession())
+    window.addEventListener('lifesync:session-changed', syncSession)
+    const unsubscribe = subscribeSyncStatus(setSyncState)
+    return () => {
+      window.removeEventListener('lifesync:session-changed', syncSession)
+      unsubscribe()
+    }
+  }, [])
   const [undoItem, setUndoItem] = useState<
     | { kind: 'task'; item: Task; index: number }
     | { kind: 'habit'; item: Habit; index: number }
@@ -749,6 +761,21 @@ function App() {
   const matchedPages = navigation.filter(item => !searchNeedle || item.name.toLowerCase().includes(searchNeedle))
   const matchedTasks = searchNeedle ? tasks.filter(task => task.title.toLowerCase().includes(searchNeedle)).slice(0, 6) : []
 
+  const accountName = accountSession ? getUserDisplayLabel(accountSession.user) : 'Sign in'
+  const accountInitial = accountSession ? accountName.slice(0, 1).toUpperCase() : 'L'
+  const syncActive = Boolean(accountSession && hasSyncConsent(accountSession.user.id))
+  const accountSublabel = !accountSession
+    ? 'Google or email · Save progress'
+    : !syncActive
+      ? 'Local only · Enable sync'
+      : syncState === 'syncing'
+        ? 'Saving progress…'
+        : syncState === 'offline'
+          ? 'Offline · Will sync'
+          : syncState === 'error'
+            ? 'Sync retrying…'
+            : 'Progress synced'
+
   return <div className="app-shell">
     <a className="skip-link" href="#main-content">Skip to main content</a>
     {menuOpen && <button className="mobile-overlay" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
@@ -757,11 +784,11 @@ function App() {
       <div className="workspace-label">YOUR SPACE</div>
       <nav className="navigation" aria-label="Main navigation">{navigation.map(item => { const Icon = item.icon; return <button key={item.name} className={`nav-item ${active === item.name ? 'active' : ''}`} aria-current={active === item.name ? 'page' : undefined} onClick={() => { setActive(item.name); setMenuOpen(false) }}><Icon size={18} strokeWidth={1.8} /><span>{item.name}</span>{item.name === 'Today' && <span className="nav-dot" />}</button> })}</nav>
       <div className="sidebar-note"><span className="note-flower"><Target size={16} strokeWidth={1.75} /></span><p>Daily focus,<br /><strong>all in one place.</strong></p></div>
-      <div className="sidebar-bottom"><div className="profile"><div className="avatar">A</div><div><strong>My Workspace</strong><small>Personal space</small></div><ChevronDown size={15} /></div></div>
+      <div className="sidebar-bottom"><button type="button" className="profile profile-button" onClick={() => { setActive('Family & Friends'); setMenuOpen(false) }} aria-label={accountSession ? `Account settings for ${accountName}` : 'Sign in with Google or email'}><div className="avatar">{accountInitial}</div><div><strong>{accountName}</strong><small>{accountSublabel}</small></div><ChevronDown size={15} /></button></div>
     </aside>
 
     <main id="main-content" className="main-content" tabIndex={-1}>
-      <header className="topbar"><button type="button" className="menu-button" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><div className="breadcrumb">My space <span>/</span> <strong>{active}</strong></div><div className="top-actions"><div className="preset-picker" role="group" aria-label="Color theme">{([{ id: 'crimson', label: 'Crimson Noir', swatch: '#b8292f' }, { id: 'espresso', label: 'Espresso Cream', swatch: '#a8543d' }, { id: 'linen', label: 'Olive & Linen', swatch: '#526344' }, { id: 'cherry', label: 'Dusty Cherry', swatch: '#8e4252' }] as const).map(item => <button key={item.id} type="button" className={`preset-swatch ${preset === item.id ? 'is-active' : ''}`} style={{ background: item.swatch }} title={item.label} aria-label={`${item.label} theme`} aria-pressed={preset === item.id} onClick={() => setPreset(item.id)} />)}</div><button type="button" className="theme-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}<span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span></button><button type="button" className="icon-button" aria-label="Search (Ctrl+K)" onClick={() => { setNotifOpen(false); setSearchOpen(true) }}><Search size={18} /></button><div className="notif-wrap"><button type="button" className="icon-button notification-button" aria-label={`Notifications (${notifCount} pending today)`} aria-expanded={notifOpen} onClick={() => { setSearchOpen(false); setNotifOpen(open => !open) }}><Bell size={18} />{notifCount > 0 && <i />}</button>{notifOpen && <div className="notif-popover" role="region" aria-label="Today's notifications"><div className="notif-head"><strong>Today ({notifCount})</strong><button type="button" aria-label="Close notifications" onClick={() => setNotifOpen(false)}><X size={14} /></button></div>{notifCount === 0 ? <p className="notif-empty">All caught up for today.</p> : <div className="notif-list">{pendingTasksToday.slice(0, 4).map(task => <button key={`nt-${task.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Today') }}><span>{task.title}</span><small>{task.time} · Task</small></button>)}{pendingRemindersToday.slice(0, 4).map(rem => <button key={`nr-${rem.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Daily Reminders') }}><span>{rem.title}</span><small>{rem.time} · Reminder</small></button>)}</div>}</div>}</div><div className="top-avatar" aria-hidden="true">A</div></div></header>
+      <header className="topbar"><button type="button" className="menu-button" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><div className="breadcrumb">My space <span>/</span> <strong>{active}</strong></div><div className="top-actions"><div className="preset-picker" role="group" aria-label="Color theme">{([{ id: 'crimson', label: 'Crimson Noir', swatch: '#b8292f' }, { id: 'espresso', label: 'Espresso Cream', swatch: '#a8543d' }, { id: 'linen', label: 'Olive & Linen', swatch: '#526344' }, { id: 'cherry', label: 'Dusty Cherry', swatch: '#8e4252' }] as const).map(item => <button key={item.id} type="button" className={`preset-swatch ${preset === item.id ? 'is-active' : ''}`} style={{ background: item.swatch }} title={item.label} aria-label={`${item.label} theme`} aria-pressed={preset === item.id} onClick={() => setPreset(item.id)} />)}</div><button type="button" className="theme-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}<span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span></button><button type="button" className="icon-button" aria-label="Search (Ctrl+K)" onClick={() => { setNotifOpen(false); setSearchOpen(true) }}><Search size={18} /></button><div className="notif-wrap"><button type="button" className="icon-button notification-button" aria-label={`Notifications (${notifCount} pending today)`} aria-expanded={notifOpen} onClick={() => { setSearchOpen(false); setNotifOpen(open => !open) }}><Bell size={18} />{notifCount > 0 && <i />}</button>{notifOpen && <div className="notif-popover" role="region" aria-label="Today's notifications"><div className="notif-head"><strong>Today ({notifCount})</strong><button type="button" aria-label="Close notifications" onClick={() => setNotifOpen(false)}><X size={14} /></button></div>{notifCount === 0 ? <p className="notif-empty">All caught up for today.</p> : <div className="notif-list">{pendingTasksToday.slice(0, 4).map(task => <button key={`nt-${task.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Today') }}><span>{task.title}</span><small>{task.time} · Task</small></button>)}{pendingRemindersToday.slice(0, 4).map(rem => <button key={`nr-${rem.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Daily Reminders') }}><span>{rem.title}</span><small>{rem.time} · Reminder</small></button>)}</div>}</div>}</div><button type="button" className="top-avatar" onClick={() => setActive('Family & Friends')} title={accountName} aria-label={accountSession ? `Account: ${accountName}` : 'Sign in'} style={{ border: 0, cursor: 'pointer' }}>{accountInitial}</button></div></header>
       <OfflineBanner />
       <XpCard tasks={tasks} habits={habits} onXpChange={setTotalXp} />
       <div className="dashboard">

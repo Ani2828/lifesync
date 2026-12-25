@@ -1,13 +1,52 @@
-export type LifeSyncUser = { id: string; email?: string; user_metadata?: { username?: string; display_name?: string } }
+export type LifeSyncUser = {
+  id: string
+  email?: string
+  user_metadata?: {
+    username?: string
+    display_name?: string
+    full_name?: string
+    name?: string
+    avatar_url?: string
+  }
+}
 export type LifeSyncSession = { access_token: string; refresh_token: string; expires_at: number; user: LifeSyncUser }
 export type LifeSyncProfile = { id: string; username: string; display_name: string }
 export type FriendRequest = { id: string; sender_id: string; recipient_id: string; created_at: string; status: string }
 export type Friendship = { user_low: string; user_high: string }
+export type SyncState = 'local' | 'syncing' | 'synced' | 'offline' | 'error'
 type UserDataRecord = { data_key: string; data: unknown }
 
 const sessionKey = 'lifesync-account-session'
+const oauthErrorKey = 'ls-oauth-error'
 const baseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '')
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
+const syncListeners = new Set<(state: SyncState) => void>()
+let currentSyncState: SyncState = 'local'
+
+const notifySyncState = (next: SyncState) => {
+  currentSyncState = next
+  syncListeners.forEach(listener => listener(next))
+}
+
+export const getSyncState = (): SyncState => currentSyncState
+export const subscribeSyncStatus = (listener: (state: SyncState) => void) => {
+  syncListeners.add(listener)
+  listener(currentSyncState)
+  return () => { syncListeners.delete(listener) }
+}
+
+export const getUserDisplayLabel = (user?: LifeSyncUser | null) => {
+  const meta = user?.user_metadata
+  return (
+    meta?.display_name ||
+    meta?.full_name ||
+    meta?.name ||
+    meta?.username ||
+    user?.email?.split('@')[0] ||
+    'LifeSync Account'
+  )
+}
+
 export const isSupabaseConfigured = () => Boolean(baseUrl && anonKey)
 export const readSession = (): LifeSyncSession | null => {
   try { return JSON.parse(localStorage.getItem(sessionKey) || 'null') as LifeSyncSession | null } catch { return null }
@@ -15,6 +54,7 @@ export const readSession = (): LifeSyncSession | null => {
 export const saveSession = (session: LifeSyncSession | null) => {
   if (session) localStorage.setItem(sessionKey, JSON.stringify(session))
   else localStorage.removeItem(sessionKey)
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('lifesync:session-changed'))
 }
 
 async function authRequest(path: string, body: Record<string, unknown>) {
@@ -29,6 +69,77 @@ async function authRequest(path: string, body: Record<string, unknown>) {
 
 export const signIn = (email: string, password: string) => authRequest('token?grant_type=password', { email, password })
 export const signUp = (email: string, password: string, username: string, displayName: string) => authRequest('signup', { email, password, data: { username, display_name: displayName } })
+
+/** Starts Supabase Google OAuth and returns to /friends so sync consent & profile load cleanly. */
+export function startGoogleSignIn() {
+  if (!isSupabaseConfigured()) throw new Error('Connect Supabase first to sign in with Google.')
+  const redirectTo = `${window.location.origin}/friends`
+  window.location.href = `${baseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`
+}
+
+export function consumeOAuthError(): string {
+  try {
+    const value = sessionStorage.getItem(oauthErrorKey) || ''
+    if (value) sessionStorage.removeItem(oauthErrorKey)
+    return value
+  } catch {
+    return ''
+  }
+}
+
+/** Captures Supabase OAuth tokens returned in the URL hash after Google Sign-In. */
+export async function captureOAuthSessionFromUrl(): Promise<LifeSyncSession | null> {
+  if (typeof window === 'undefined' || !isSupabaseConfigured()) return null
+  const searchParams = new URLSearchParams(window.location.search)
+  const hashRaw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : ''
+  const hashParams = new URLSearchParams(hashRaw)
+
+  const oauthError =
+    hashParams.get('error_description') ||
+    searchParams.get('error_description') ||
+    hashParams.get('error') ||
+    searchParams.get('error')
+  if (oauthError) {
+    try { sessionStorage.setItem(oauthErrorKey, oauthError) } catch { /* ignore storage errors */ }
+    searchParams.delete('error')
+    searchParams.delete('error_description')
+    const nextSearch = searchParams.toString()
+    window.history.replaceState({}, document.title, `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`)
+    return null
+  }
+
+  const accessToken = hashParams.get('access_token')
+  if (!accessToken) return null
+  const refreshToken = hashParams.get('refresh_token') || ''
+  const expiresIn = Number(hashParams.get('expires_in') || 3600)
+
+  try {
+    const response = await fetch(`${baseUrl}/auth/v1/user`, {
+      headers: { apikey: anonKey, authorization: `Bearer ${accessToken}` },
+    })
+    if (!response.ok) throw new Error('Could not load your Google account profile.')
+    const user = (await response.json()) as LifeSyncUser
+    const session: LifeSyncSession = {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_at: Date.now() + expiresIn * 1000,
+      user,
+    }
+    saveSession(session)
+    return session
+  } catch (error) {
+    try {
+      sessionStorage.setItem(
+        oauthErrorKey,
+        error instanceof Error ? error.message : 'Google sign-in could not finish. Please try again.',
+      )
+    } catch { /* ignore */ }
+    return null
+  } finally {
+    const nextSearch = searchParams.toString()
+    window.history.replaceState({}, document.title, `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`)
+  }
+}
 
 async function liveAccessToken() {
   const session = readSession()
@@ -81,7 +192,18 @@ const appData = () => Object.fromEntries(Object.keys(localStorage).filter(isAppD
 function flush(userId: string) {
   if (!userId) return flushing
   flushing = flushing.then(async () => {
-    for (const key of readPending(userId)) {
+    const pending = readPending(userId)
+    if (!pending.length) {
+      if (hasSyncConsent(userId)) notifySyncState(navigator.onLine ? 'synced' : 'offline')
+      return
+    }
+    if (!navigator.onLine) {
+      notifySyncState('offline')
+      return
+    }
+    notifySyncState('syncing')
+    let hadError = false
+    for (const key of pending) {
       if (readSession()?.user.id !== userId || localStorage.getItem(ownerKey) !== userId) return
       const raw = localStorage.getItem(key)
       try {
@@ -104,10 +226,15 @@ function flush(userId: string) {
         }
         if (localStorage.getItem(key) === raw) writePending(userId, readPending(userId).filter(item => item !== key))
       } catch (error) {
+        hadError = true
         console.error(`LifeSync cloud save failed for ${key}, will retry:`, error)
       }
     }
-  }).catch(error => console.error('LifeSync cloud save failed, will retry:', error))
+    notifySyncState(hadError ? 'error' : 'synced')
+  }).catch(error => {
+    notifySyncState('error')
+    console.error('LifeSync cloud save failed, will retry:', error)
+  })
   return flushing
 }
 
@@ -115,6 +242,7 @@ function queue(key: string) {
   const userId = readSession()?.user.id
   if (applyingCloudData || !userId || !isAppDataKey(key) || localStorage.getItem(ownerKey) !== userId) return
   writePending(userId, [...new Set([...readPending(userId), key])])
+  notifySyncState('syncing')
   clearTimeout(flushTimer)
   flushTimer = setTimeout(() => void flush(userId), 500)
 }
@@ -139,6 +267,10 @@ function installCloudStorageSync() {
     if (liveId && localStorage.getItem(ownerKey) === liveId) void flush(liveId)
   }
   window.addEventListener('online', flushCurrent)
+  window.addEventListener('offline', () => {
+    const liveId = readSession()?.user.id
+    if (liveId && hasSyncConsent(liveId)) notifySyncState('offline')
+  })
   setInterval(flushCurrent, 30_000)
 }
 
@@ -172,21 +304,37 @@ export function clearLocalAccountData(userId?: string) {
     localStorage.removeItem(ownerKey)
   } finally {
     applyingCloudData = false
+    notifySyncState('local')
   }
 }
 
 export const hasSyncConsent = (userId: string) => localStorage.getItem(syncApprovalKey) === userId || localStorage.getItem(`ls-consent:${userId}`) === 'true'
-export const giveSyncConsent = (userId: string) => localStorage.setItem(`ls-consent:${userId}`, 'true')
+export const hasDeclinedSyncConsent = (userId: string) => localStorage.getItem(`ls-consent-declined:${userId}`) === 'true'
+export const giveSyncConsent = (userId: string) => {
+  localStorage.setItem(`ls-consent:${userId}`, 'true')
+  localStorage.removeItem(`ls-consent-declined:${userId}`)
+}
+export const declineSyncConsent = (userId: string) => {
+  localStorage.setItem(`ls-consent-declined:${userId}`, 'true')
+}
 
 /** Runs before React reads localStorage. */
 export async function initializeCloudData() {
+  if (typeof window === 'undefined') return
+  await captureOAuthSessionFromUrl()
   const session = readSession()
-  if (!session || typeof window === 'undefined') return
+  if (!session) {
+    notifySyncState('local')
+    return
+  }
   const userId = session.user.id
   // Older versions stored 'true' for the whole browser; it counts only for the data's owner.
   if (localStorage.getItem(syncApprovalKey) === 'true' && localStorage.getItem(ownerKey) === userId) giveSyncConsent(userId)
   switchLocalAccount(userId)
-  if (!isSupabaseConfigured() || !hasSyncConsent(userId)) return
+  if (!isSupabaseConfigured() || !hasSyncConsent(userId)) {
+    notifySyncState('local')
+    return
+  }
 
   const loadedName = `ls-loaded:${userId}`
   const loadedBefore = localStorage.getItem(loadedName) === 'true'
@@ -194,6 +342,7 @@ export async function initializeCloudData() {
   if (loadedBefore) installCloudStorageSync()
   await flush(userId)
 
+  notifySyncState('syncing')
   const remote = await databaseRequest<UserDataRecord[]>('user_data?select=data_key,data')
   const unsent = new Set(readPending(userId))
   if (!loadedBefore) localStorage.setItem(`ls-backup:${userId}`, JSON.stringify(appData()))

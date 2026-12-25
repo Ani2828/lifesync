@@ -1,10 +1,22 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, CalendarCheck, Check, Heart, Mail, Plus, ShieldCheck, Target, Trash2, Users } from 'lucide-react'
+import { ArrowRight, CalendarCheck, Check, Cloud, CloudOff, Heart, Mail, Plus, RefreshCw, ShieldCheck, Target, Trash2, Users } from 'lucide-react'
 import {
-  clearLocalAccountData, databaseRequest, hasSyncConsent, giveSyncConsent, isSupabaseConfigured, readSession, respondToFriendRequest,
-  saveSession, signIn, signUp,
-  type FriendRequest, type Friendship, type LifeSyncProfile, type LifeSyncSession,
+  clearLocalAccountData, consumeOAuthError, databaseRequest, declineSyncConsent, getUserDisplayLabel,
+  hasDeclinedSyncConsent, hasSyncConsent, giveSyncConsent, isSupabaseConfigured, readSession,
+  respondToFriendRequest, saveSession, signIn, signUp, startGoogleSignIn, subscribeSyncStatus,
+  type FriendRequest, type Friendship, type LifeSyncProfile, type LifeSyncSession, type SyncState,
 } from './lib/supabase'
+
+function GoogleMark() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+    </svg>
+  )
+}
 
 type PendingRequest = FriendRequest & { profile?: LifeSyncProfile }
 type GroupActivity = { id: number | string; title: string; date: string; done: boolean; ownerId?: string; sharedWith?: string[] }
@@ -14,7 +26,12 @@ const localDate = () => { const date = new Date(); return new Date(date.getTime(
 
 export default function ConnectionsPage() {
   const [session, setSession] = useState<LifeSyncSession | null>(() => readSession())
-  const [pendingConsentUserId, setPendingConsentUserId] = useState('')
+  const [syncState, setSyncState] = useState<SyncState>('local')
+  const [pendingConsentUserId, setPendingConsentUserId] = useState(() => {
+    const current = readSession()
+    if (!current || !isSupabaseConfigured()) return ''
+    return !hasSyncConsent(current.user.id) && !hasDeclinedSyncConsent(current.user.id) ? current.user.id : ''
+  })
   const [confirmRemoveId, setConfirmRemoveId] = useState('')
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signup')
   const [email, setEmail] = useState('')
@@ -22,8 +39,8 @@ export default function ConnectionsPage() {
   const [username, setUsername] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const [messageTone, setMessageTone] = useState<'info' | 'success' | 'error'>('info')
+  const [message, setMessage] = useState(() => consumeOAuthError())
+  const [messageTone, setMessageTone] = useState<'info' | 'success' | 'error'>(() => (message ? 'error' : 'info'))
   const showMessage = (text: string, tone: 'info' | 'success' | 'error' = 'info') => { setMessage(text); setMessageTone(tone) }
   const [friendName, setFriendName] = useState('')
   const [friends, setFriends] = useState<LifeSyncProfile[]>([])
@@ -41,7 +58,9 @@ export default function ConnectionsPage() {
   const [shareGoal, setShareGoal] = useState(false)
   const configured = isSupabaseConfigured()
   const userId = session?.user.id || ''
+  const syncEnabled = Boolean(userId && hasSyncConsent(userId))
 
+  useEffect(() => subscribeSyncStatus(setSyncState), [])
   useEffect(() => localStorage.setItem('lifesync-group-activities', JSON.stringify(activities)), [activities])
   useEffect(() => localStorage.setItem('lifesync-shared-goals', JSON.stringify(goals)), [goals])
   useEffect(() => {
@@ -106,7 +125,7 @@ export default function ConnectionsPage() {
         setSession(result)
         showMessage('Welcome to your LifeSync circle.', 'success')
         const id = result.user.id
-        if (!hasSyncConsent(id)) {
+        if (!hasSyncConsent(id) && !hasDeclinedSyncConsent(id)) {
           setPendingConsentUserId(id)
           return
         }
@@ -117,8 +136,20 @@ export default function ConnectionsPage() {
     finally { setAuthBusy(false) }
   }
 
+  function handleGoogleSignIn() {
+    setMessage('')
+    try {
+      startGoogleSignIn()
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Could not start Google sign-in.', 'error')
+    }
+  }
+
   function resolveSyncConsent(enableSync: boolean) {
-    if (enableSync && pendingConsentUserId) giveSyncConsent(pendingConsentUserId)
+    if (pendingConsentUserId) {
+      if (enableSync) giveSyncConsent(pendingConsentUserId)
+      else declineSyncConsent(pendingConsentUserId)
+    }
     setPendingConsentUserId('')
     window.location.reload()
   }
@@ -217,23 +248,26 @@ export default function ConnectionsPage() {
     } catch (error) { showMessage(error instanceof Error ? error.message : 'Could not remove this goal.', 'error') }
   }
 
+  const accountLabel = getUserDisplayLabel(session?.user)
+  const syncLabel = !syncEnabled ? 'Local only' : syncState === 'syncing' ? 'Syncing…' : syncState === 'offline' ? 'Offline' : syncState === 'error' ? 'Sync retrying' : 'Synced'
+
   return <section className="connections-page">
-    <div className="connections-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> FRIENDS &amp; SHARED PLANS</span><h1>Friends<span className="title-period">.</span></h1><p>Add friends by username and share selected activities or goals.</p></div><span className="connections-hero-art"><Users size={26} strokeWidth={1.75} /></span></div>
-    {!configured ? <article className="panel connection-setup-card"><span className="connection-bubble"><Users size={18} strokeWidth={1.75} /></span><span className="section-kicker">DATABASE SETUP</span><h2>Connect Supabase to enable friends</h2><p>Friend requests require a shared Supabase database with Row Level Security.</p><ol><li>Create a Supabase project.</li><li>Run <code>supabase/schema.sql</code> in the SQL Editor (includes <code>goal_checkins</code>).</li><li>Add the project URL and anon key to your private <code>.env</code> file.</li></ol><small>Never expose a Supabase service-role key in frontend code.</small></article> : !session ? <article className="panel connection-auth-card"><div className="connection-section-head"><div><span className="section-kicker">ACCOUNT</span><h2>{authMode === 'signup' ? 'Create an account' : 'Sign in'}</h2><p>Use one account across devices so friends can find you by username.</p></div><span className="connection-bubble"><Users size={18} strokeWidth={1.75} /></span></div><form className="connection-auth-form" onSubmit={submitAuth}>{authMode === 'signup' && <><label>Username<input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_]{3,24}" autoComplete="username" value={username} onChange={event => setUsername(event.target.value)} placeholder="e.g. alex_m" /><small>3–24 letters, numbers, or underscores.</small></label><label>Display name<input required maxLength={50} autoComplete="name" value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder="Your name" /></label></>}<label>Email<input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" /></label><label>Password<input required type="password" minLength={8} autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="At least 8 characters" /></label><button className="primary-action" type="submit" disabled={authBusy}>{authBusy ? 'Working…' : authMode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={14} /></button></form><button className="connection-auth-switch" onClick={() => { setAuthMode(mode => mode === 'signup' ? 'signin' : 'signup'); setMessage('') }}>{authMode === 'signup' ? 'Already have an account? Sign in' : 'Need an account? Sign up'}</button></article> : <>
+    <div className="connections-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> ACCOUNT &amp; FRIENDS</span><h1>Account &amp; friends<span className="title-period">.</span></h1><p>Sign in with Google or email so your progress, XP, and worlds stay tied to your account.</p></div><span className="connections-hero-art"><Users size={26} strokeWidth={1.75} /></span></div>
+    {!configured ? <article className="panel connection-setup-card"><span className="connection-bubble"><Users size={18} strokeWidth={1.75} /></span><span className="section-kicker">DATABASE SETUP</span><h2>Connect Supabase to enable accounts &amp; Google sign-in</h2><p>Accounts, cloud progress sync, and friend requests require a Supabase project with Row Level Security.</p><ol><li>Create a Supabase project and run <code>supabase/schema.sql</code> in the SQL Editor.</li><li>Enable <strong>Google</strong> under Authentication → Providers and add your site URL to Redirect URLs.</li><li>Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to Vercel / your private <code>.env</code> file.</li></ol><small>Never expose a Supabase service-role key or Google client secret in frontend code.</small></article> : !session ? <article className="panel connection-auth-card"><div className="connection-section-head"><div><span className="section-kicker">ACCOUNT</span><h2>{authMode === 'signup' ? 'Create your account' : 'Welcome back'}</h2><p>Every person gets their own private dashboard, XP level, and saved progress.</p></div><span className="connection-bubble"><Users size={18} strokeWidth={1.75} /></span></div><button type="button" className="google-auth-btn" onClick={handleGoogleSignIn}><GoogleMark /><span>Continue with Google</span></button><div className="auth-divider"><span>or with email</span></div><form className="connection-auth-form" onSubmit={submitAuth}>{authMode === 'signup' && <><label>Username<input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_]{3,24}" autoComplete="username" value={username} onChange={event => setUsername(event.target.value)} placeholder="e.g. alex_m" /><small>3–24 letters, numbers, or underscores.</small></label><label>Display name<input required maxLength={50} autoComplete="name" value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder="Your name" /></label></>}<label>Email<input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" /></label><label>Password<input required type="password" minLength={8} autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="At least 8 characters" /></label><button className="primary-action" type="submit" disabled={authBusy}>{authBusy ? 'Working…' : authMode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={14} /></button></form><button className="connection-auth-switch" onClick={() => { setAuthMode(mode => mode === 'signup' ? 'signin' : 'signup'); setMessage('') }}>{authMode === 'signup' ? 'Already have an account? Sign in' : 'Need an account? Sign up'}</button></article> : <>
       {pendingConsentUserId && (
         <div className="modal-backdrop">
           <div className="task-modal" role="dialog" aria-modal="true" aria-labelledby="sync-consent-title">
             <div className="modal-heading">
               <div>
                 <span className="section-kicker"><ShieldCheck size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} /> PRIVACY &amp; SYNC</span>
-                <h2 id="sync-consent-title">Sync your LifeSync data?</h2>
+                <h2 id="sync-consent-title">Sync your progress across devices?</h2>
               </div>
             </div>
             <p style={{ margin: '0 0 12px', fontSize: 13, lineHeight: 1.55, color: 'var(--muted)' }}>
-              Choose whether to sync this account’s plans, habits, health logs, money entries, books, journal notes and images, reminders, goals, vision board, XP world, and Pinterest assignments to your Supabase project. Row Level Security keeps them private to your account only.
+              Turn on cloud sync to back up your tasks, habits, XP level, growing world, health logs, money entries, books, journal notes, reminders, goals, vision board, and Pinterest assignments to your private Supabase account. Row Level Security ensures only your account can read them.
             </p>
             <p style={{ margin: '0 0 16px', fontSize: 12, color: 'var(--muted)' }}>
-              You can decline and keep those modules stored locally on this device while still using friends and shared plans.
+              You can also keep those modules local on this device and still use friends and shared plans.
             </p>
             <div className="modal-buttons">
               <button type="button" className="cancel-button" onClick={() => resolveSyncConsent(false)}>Keep local only</button>
@@ -243,7 +277,7 @@ export default function ConnectionsPage() {
         </div>
       )}
       <div className="connections-overview"><article className="panel connection-stat"><span className="section-kicker">FRIENDS</span><strong className="tabular">{friends.length}</strong><small>connected</small></article><article className="panel connection-stat"><span className="section-kicker">REQUESTS</span><strong className="tabular">{incoming.length}</strong><small>pending</small></article><article className="panel connection-stat"><span className="section-kicker">OPEN ACTIVITIES</span><strong className="tabular">{activities.filter(item => !item.done).length}</strong><small>active</small></article></div>
-      <section className="panel connection-account-bar"><span className="person-avatar">{(session.user.user_metadata?.display_name || session.user.user_metadata?.username || 'U').slice(0, 1).toUpperCase()}</span><div><strong>{session.user.user_metadata?.display_name || 'LifeSync Account'}</strong><small>@{session.user.user_metadata?.username || 'username'}</small></div><button onClick={signOut}>Sign out</button></section>
+      <section className="panel connection-account-bar"><span className="person-avatar">{accountLabel.slice(0, 1).toUpperCase()}</span><div><strong>{accountLabel}</strong><small>{session.user.user_metadata?.username ? `@${session.user.user_metadata.username}` : session.user.email || 'Signed in'}</small></div><span className={`sync-status-pill is-${!syncEnabled ? 'local' : syncState}`}>{syncEnabled ? (syncState === 'syncing' ? <RefreshCw size={12} /> : syncState === 'offline' ? <CloudOff size={12} /> : <Cloud size={12} />) : <CloudOff size={12} />} {syncLabel}</span>{!syncEnabled && <button type="button" className="health-primary" onClick={() => setPendingConsentUserId(userId)}>Enable sync</button>}<button type="button" onClick={signOut}>Sign out</button></section>
       <div className="connections-grid"><article className="panel connection-section"><div className="connection-section-head"><div><span className="section-kicker">ADD FRIEND</span><h2>Send a request</h2><p>Search by exact username.</p></div><span className="connection-bubble"><Heart size={18} strokeWidth={1.75} /></span></div><form className="connection-inline-form" onSubmit={sendFriendRequest}><input value={friendName} onChange={event => setFriendName(event.target.value)} placeholder="@username" aria-label="Friend’s LifeSync username" maxLength={25} /><button className="health-primary" type="submit" disabled={!friendName.trim()}><Plus size={14} /> Send</button></form><p className="connection-helper">Only confirmed LifeSync accounts can receive requests.</p>{friends.length > 0 && <div className="connection-friend-list">{friends.map(friend => <div className="connection-friend" key={friend.id}><span className="person-avatar">{(friend.display_name || friend.username).slice(0, 1).toUpperCase()}</span><span className="connection-friend-name"><strong>{friend.display_name || friend.username}</strong><small>@{friend.username}</small></span>{confirmRemoveId === friend.id ? <div style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><button type="button" className="connection-accept" onClick={() => void removeFriend(friend)} aria-label={`Confirm remove ${friend.username}`}>Remove</button><button type="button" className="connection-decline" onClick={() => setConfirmRemoveId('')} aria-label="Cancel remove">Cancel</button></div> : <button type="button" aria-label={`Remove ${friend.username}`} onClick={() => setConfirmRemoveId(friend.id)}><Trash2 size={14} /></button>}</div>)}</div>}</article>
         <article className="panel connection-section"><div className="connection-section-head"><div><span className="section-kicker">INBOX</span><h2>Friend requests</h2><p>Accept or decline incoming invites.</p></div><span className="connection-bubble"><Mail size={18} strokeWidth={1.75} /></span></div>{loadingConnections ? <p className="connection-empty-copy">Loading requests…</p> : incoming.length ? <div className="connection-activity-list">{incoming.map(request => <div className="connection-request-row" key={request.id}><span className="person-avatar">{(request.profile?.display_name || request.profile?.username || '?').slice(0, 1).toUpperCase()}</span><span><strong>{request.profile?.display_name || 'LifeSync member'}</strong><small>@{request.profile?.username || 'member'}</small></span><button className="connection-accept" onClick={() => void answerRequest(request, 'accepted')}>Accept</button><button className="connection-decline" onClick={() => void answerRequest(request, 'declined')} aria-label="Decline request">×</button></div>)}</div> : <p className="connection-empty-copy">No pending requests.</p>}{outgoing.length > 0 && <div className="connection-outgoing"><span className="section-kicker">SENT</span>{outgoing.map(request => <div key={request.id}><span>@{request.profile?.username || 'member'}</span><small>Pending</small></div>)}</div>}</article></div>
       <div className="connections-grid connection-groups"><article className="panel connection-section"><div className="connection-section-head"><div><span className="section-kicker">ACTIVITIES</span><h2>Group plans</h2><p>Private by default unless you share.</p></div><span className="connection-bubble"><CalendarCheck size={18} strokeWidth={1.75} /></span></div><form className="connection-activity-form" onSubmit={addActivity}><input value={activityTitle} onChange={event => setActivityTitle(event.target.value)} placeholder="Plan title (e.g. Study session, run)" aria-label="Activity name" maxLength={70} /><div><input type="date" value={activityDate} onChange={event => setActivityDate(event.target.value)} aria-label="Activity date" /><button className="health-primary" type="submit" disabled={!activityTitle.trim()}><Plus size={14} /> Add</button></div><label className="connection-share-toggle"><input type="checkbox" checked={shareActivity} disabled={!friends.length} onChange={event => setShareActivity(event.target.checked)} /> Share with all {friends.length} accepted {friends.length === 1 ? 'friend' : 'friends'}</label></form>{activities.length ? <div className="connection-activity-list">{activities.map(activity => <div className={`connection-activity ${activity.done ? 'activity-done' : ''}`} key={activity.id}><button className="connection-round-check" onClick={() => void toggleActivity(activity)} aria-label={activity.done ? 'Reopen activity' : 'Mark activity done'}>{activity.done ? <Check size={13} /> : null}</button><span><strong>{activity.title}</strong><small>{new Date(`${activity.date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{activity.sharedWith?.length ? ` · Shared (${activity.sharedWith.length})` : ' · Private'}</small></span>{(!activity.ownerId || activity.ownerId === userId) && <button className="connection-delete" aria-label={`Delete ${activity.title}`} onClick={() => void deleteActivity(activity)}><Trash2 size={13} /></button>}</div>)}</div> : <p className="connection-empty-copy">No group activities yet.</p>}</article>
