@@ -43,6 +43,7 @@ export default function PlansPage({
   deleteHabit: (id: number) => void
 }) {
   const [selectedDate, setSelectedDate] = useState(getToday())
+  const [weekOffset, setWeekOffset] = useState(0)
   const [view, setView] = useState<'week' | 'month' | 'goals'>('week')
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
   const [goals, setGoals] = useState<GoalPlan[]>(() => readSaved('lifesync-goals', []))
@@ -57,13 +58,23 @@ export default function PlansPage({
   }, [goals])
 
   const start = new Date()
-  start.setDate(start.getDate() - ((start.getDay() + 6) % 7))
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7) + weekOffset * 7)
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(start)
     date.setDate(start.getDate() + index)
     const key = toDateKey(date)
     return { key, date, label: date.toLocaleDateString('en-US', { weekday: 'short' }), number: date.getDate() }
   })
+  const shiftWeek = (delta: number) => {
+    const current = new Date(`${selectedDate}T12:00:00`)
+    current.setDate(current.getDate() + delta * 7)
+    setWeekOffset(value => value + delta)
+    setSelectedDate(toDateKey(current))
+  }
+  const jumpToThisWeek = () => {
+    setWeekOffset(0)
+    setSelectedDate(getToday())
+  }
   const selected = days.find(day => day.key === selectedDate) ?? days[0]
   const dayTasks = tasks.filter(task => task.date === selectedDate).sort((a, b) => a.time.localeCompare(b.time))
   const weekCount = tasks.filter(task => days.some(day => day.key === task.date)).length
@@ -222,11 +233,33 @@ export default function PlansPage({
               <div>
                 <span className="section-kicker">YOUR WEEK AT A GLANCE</span>
                 <h2>
-                  {days[0].date.toLocaleDateString('en-US', { month: 'long' })} {days[0].number} –{' '}
-                  {days[6].date.toLocaleDateString('en-US', { month: 'long' })} {days[6].number}
+                  {days[0].date.toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: 'numeric',
+                    ...(days[0].date.getFullYear() !== days[6].date.getFullYear() ? { year: 'numeric' } : {}),
+                  })}{' '}
+                  –{' '}
+                  {days[6].date.toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: 'numeric',
+                    ...(days[0].date.getFullYear() !== days[6].date.getFullYear() ? { year: 'numeric' } : {}),
+                  })}
                 </h2>
               </div>
-              <span className="week-count">{weekCount} plans this week</span>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <span className="week-count">{weekCount} {weekCount === 1 ? 'plan' : 'plans'} this week</span>
+                <div className="month-controls" role="group" aria-label="Change week">
+                  <button type="button" aria-label="Previous week" onClick={() => shiftWeek(-1)}>
+                    <ChevronLeft size={17} />
+                  </button>
+                  <button type="button" className="month-current" onClick={jumpToThisWeek} disabled={weekOffset === 0 && selectedDate === getToday()}>
+                    This week
+                  </button>
+                  <button type="button" aria-label="Next week" onClick={() => shiftWeek(1)}>
+                    <ChevronRight size={17} />
+                  </button>
+                </div>
+              </div>
             </div>
             <div className="week-strip">
               {days.map(day => {

@@ -47,7 +47,11 @@ export const getUserDisplayLabel = (user?: LifeSyncUser | null) => {
   )
 }
 
-export const isSupabaseConfigured = () => Boolean(baseUrl && anonKey)
+export const hasPlaceholderSupabaseConfig = () =>
+  /your-project\.supabase\.co/i.test(baseUrl) || /your_supabase_publishable_or_anon_key/i.test(anonKey)
+
+export const isSupabaseConfigured = () =>
+  Boolean(baseUrl && anonKey && /^https?:\/\//i.test(baseUrl) && !hasPlaceholderSupabaseConfig())
 export const readSession = (): LifeSyncSession | null => {
   try { return JSON.parse(localStorage.getItem(sessionKey) || 'null') as LifeSyncSession | null } catch { return null }
 }
