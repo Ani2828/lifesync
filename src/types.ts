@@ -48,6 +48,25 @@ export type MoneyEntry = {
 export type MoneyDraft = MoneyEntry & { selected: boolean }
 export type DailyReminder = { id: number; title: string; time: string; doneDate: string }
 
+export type NoteSticker = {
+  type: 'builtin' | 'image'
+  id?: string
+  src?: string
+  color?: string
+  accent?: string
+  label?: string
+}
+
+export type DiaryPlacedSticker = NoteSticker & {
+  uid: string
+  x: number
+  y: number
+  size: number
+  rotation: number
+}
+
+export type NoteChecklistItem = { id: number; text: string; done: boolean }
+
 export type GrowthNote = {
   id: number
   title: string
@@ -56,6 +75,19 @@ export type GrowthNote = {
   symbol: string
   tone: string
   createdAt: number
+  // Optional diary / custom sticky note fields (additive & backward compatible)
+  kind?: 'diary' | 'note'
+  entryDate?: string
+  weather?: 'sunny' | 'cloudy' | 'rainy' | 'night' | 'breezy'
+  moodTag?: string
+  paperStyle?: 'ruled' | 'dotted' | 'grid' | 'blank'
+  inkColor?: string
+  fontFamily?: 'serif' | 'sans' | 'script' | 'mono'
+  noteFormat?: 'sticky' | 'lined' | 'checklist' | 'quote' | 'torn' | 'polaroid' | 'index'
+  tapeStyle?: 'washi' | 'pin' | 'clip' | 'none'
+  checklist?: NoteChecklistItem[]
+  sticker?: NoteSticker | null
+  diaryStickers?: DiaryPlacedSticker[]
 }
 
 export type JournalPage = {

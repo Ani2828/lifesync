@@ -10,7 +10,6 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, Res
 import ConnectionsPage from './ConnectionsPage'
 import { OfflineBanner } from './AppStates'
 import { getUserDisplayLabel, hasSyncConsent, readSession, subscribeSyncStatus, type LifeSyncSession, type SyncState } from './lib/supabase'
-import IconToken, { iconChoices } from './components/IconToken'
 import ProgressRing from './components/visuals/ProgressRing'
 import WaterGlass from './components/visuals/WaterGlass'
 import SavingsJar from './components/visuals/SavingsJar'
@@ -25,14 +24,13 @@ import WorldsPage from './pages/WorldsPage'
 import CalendarRemindersPage from './pages/CalendarRemindersPage'
 import PinterestHubPage, { type PinterestInspiration } from './pages/PinterestHubPage'
 import VisionBoardPage from './pages/VisionBoardPage'
+import JournalGrowthPage from './pages/JournalGrowthPage'
 import { useReminderAlerts } from './hooks/useReminderAlerts'
 import { PAGE_ROUTES, ROUTE_TO_PAGE, getToday, nextId, readSaved, saveLocal, toDateKey } from './utils/storage'
 import type {
   BookVerseBook,
   DailyReminder,
-  GrowthNote,
   Habit,
-  JournalPage,
   MoneyDraft,
   MoneyEntry,
   Mood,
@@ -330,47 +328,6 @@ function HealthPage({ water, setWater, sleep, setSleep, movement, wellnessLogs, 
     </div>
     <aside className="panel health-note" style={{ marginTop: 14 }}><span className="note-flower"><Heart size={18} strokeWidth={1.75} /></span><span className="section-kicker">WELLNESS NOTE</span><h3>Track trends, not single days.</h3><p>Log water, sleep, and movement consistently to see your real weekly and monthly patterns.</p><button onClick={() => setActive('Today')}>Back to your day <ArrowRight size={14} /></button><small>{mood ? `Today’s mood check-in: ${mood}` : 'A little check-in is waiting on your Today page.'}</small></aside>
   </section>
-}
-
-function GrowthPage({ mood, setActive }: { mood: string; setActive: (page: string) => void }) {
-  const [notes, setNotes] = useState<GrowthNote[]>(() => readSaved('lifesync-growth-notes', []))
-  const [pages, setPages] = useState<JournalPage[]>(() => readSaved('lifesync-journal-pages', []))
-  const [pageError, setPageError] = useState('')
-  const pageInput = useRef<HTMLInputElement>(null)
-  const [dragging, setDragging] = useState(false)
-  const [reflection, setReflection] = useState('')
-  const [addingNote, setAddingNote] = useState(false)
-  const [noteTitle, setNoteTitle] = useState('')
-  const [noteText, setNoteText] = useState('')
-  const [category, setCategory] = useState('Little joys')
-  const [symbol, setSymbol] = useState('target')
-  const [tone, setTone] = useState('rose')
-  useEffect(() => { saveLocal('lifesync-growth-notes', notes) }, [notes])
-  useEffect(() => {
-    if (!saveLocal('lifesync-journal-pages', pages)) {
-      queueMicrotask(() => setPageError('Browser storage is full — remove an older image before adding another.'))
-    }
-  }, [pages])
-  function importJournalPage(file?: File) {
-    if (!file) return
-    if (!file.type.startsWith('image/')) { setPageError('Choose an image file for your journal page.'); return }
-    if (file.size > 1500000) { setPageError('That image is a little large. Please choose one under 1.5 MB.'); return }
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        const id = Date.now()
-        const name = file.name.replace(/\.[^.]+$/, '')
-        const image = reader.result
-        setPages(current => [{ id, name, image, addedAt: id }, ...current])
-        setPageError('')
-      }
-    }
-    reader.onerror = () => setPageError('This image could not be opened. Try saving it again and re-uploading.')
-    reader.readAsDataURL(file)
-  }
-  function saveNote(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); if (!noteTitle.trim() && !noteText.trim()) return; setNotes(current => [{ id: Date.now(), title: noteTitle.trim() || 'A little thought', text: noteText.trim(), category, symbol, tone, createdAt: Date.now() }, ...current]); setNoteTitle(''); setNoteText(''); setAddingNote(false) }
-  function saveReflection(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); if (!reflection.trim()) return; setNotes(current => [{ id: Date.now(), title: 'Today, I noticed…', text: reflection.trim(), category: 'Daily reflection', symbol: 'sun', tone: 'cream', createdAt: Date.now() }, ...current]); setReflection('') }
-  return <section className="growth-page"><div className="growth-hero scrapbook-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> JOURNAL</span><h1>Journal & growth<span className="title-period">.</span></h1><p>Gather the moments, thoughts, and tiny reminders you want to keep close.</p></div><span className="growth-hero-art"><Leaf size={26} strokeWidth={1.6} /></span></div><div className="growth-layout"><form className="panel growth-compose" onSubmit={saveReflection}><span className="section-kicker">TODAY’S PAGE</span><h2>What’s on your mind?</h2><p>A private daily reflection, saved here on this device.</p><textarea value={reflection} onChange={event => setReflection(event.target.value)} rows={5} placeholder="Today, I noticed…" maxLength={1200} /><div className="growth-compose-foot"><small>{mood ? `Your check-in today: ${mood}` : 'A sentence or two is plenty.'}</small><button className="save-button" type="submit" disabled={!reflection.trim()}>Save today’s page <ArrowRight size={14} /></button></div></form><aside className="panel growth-prompt scrapbook-prompt"><span className="note-flower"><Leaf size={18} strokeWidth={1.75} /></span><span className="section-kicker">PRIVATE BY DEFAULT</span><h3>Saved on this device.</h3><p>Write reflections, save notes, or upload journal page images privately.</p></aside></div><div className="scrapbook-board-heading"><div><span className="section-kicker">YOUR PINNED THOUGHTS</span><h2>A board of little things</h2><p>Notes, keepsakes, and reminders to come back to.</p></div><div className="scrapbook-heading-actions"><button className="health-secondary" onClick={() => setActive('Pinterest Hub')}>Pinterest Hub <ArrowRight size={13} /></button><button className="primary-action" onClick={() => setAddingNote(value => !value)}><Plus size={15} /> Add a note</button></div></div>{addingNote && <form className="panel scrapbook-note-form" onSubmit={saveNote}><div className="scrapbook-form-heading"><div><span className="section-kicker">PIN SOMETHING HERE</span><h3>A note to keep</h3></div><button type="button" aria-label="Close note form" onClick={() => setAddingNote(false)}><X size={17} /></button></div><div className="scrapbook-form-grid"><label>Title<input value={noteTitle} onChange={event => setNoteTitle(event.target.value)} placeholder="A little thing to remember" maxLength={70} /></label><label>Collection<select value={category} onChange={event => setCategory(event.target.value)}><option>Little joys</option><option>Things I’m learning</option><option>For later</option><option>Daily reflection</option><option>Words to keep</option></select></label><label className="scrapbook-note-body">Your note<textarea value={noteText} onChange={event => setNoteText(event.target.value)} rows={4} placeholder="Write a thought, quote, idea, or reminder…" maxLength={500} /></label><label>Icon<select value={symbol} onChange={event => setSymbol(event.target.value)}>{iconChoices.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></label><label>Paper color<select value={tone} onChange={event => setTone(event.target.value)}><option value="rose">Dusty rose</option><option value="cream">Warm paper</option><option value="plum">Berry ink</option><option value="sage">Soft sage</option><option value="night">Midnight</option></select></label></div><div className="scrapbook-form-actions"><button type="button" className="cancel-button" onClick={() => setAddingNote(false)}>Maybe later</button><button className="save-button" type="submit">Pin this note <ArrowRight size={14} /></button></div></form>}<div className="journal-import-area"><input ref={pageInput} type="file" accept="image/*" hidden onChange={event => { importJournalPage(event.target.files?.[0]); event.currentTarget.value = '' }} /><div className={`journal-dropzone ${dragging ? 'journal-dropzone-active' : ''}`} role="button" tabIndex={0} onClick={() => pageInput.current?.click()} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pageInput.current?.click() } }} onDragOver={event => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); importJournalPage(event.dataTransfer.files[0]) }}><span className="journal-drop-icon"><Images size={17} /></span><strong>Drop in a journal page you love</strong><small>Drag an image saved from Pinterest here, or browse · under 1.5 MB</small></div>{pageError && <p className="journal-import-error" role="alert">{pageError}</p>}</div>{(pages.length > 0 || notes.length > 0) ? <div className="scrapbook-board">{pages.map(page => <article className="scrapbook-page-card" key={page.id}><img src={page.image} alt={`Journal page: ${page.name}`} /><div className="scrapbook-page-caption"><span>{page.name}{page.boardName && <small>From {page.boardName}</small>}</span>{page.sourceUrl && <a href={page.sourceUrl} target="_blank" rel="noreferrer">Open Pin</a>}<button aria-label={`Remove journal page ${page.name}`} onClick={() => setPages(current => current.filter(item => item.id !== page.id))}><Trash2 size={14} /></button></div><span className="scrapbook-tape" aria-hidden="true" /></article>)}{notes.map((note, index) => <article className={`scrapbook-card scrapbook-${note.tone} scrapbook-card-${index % 5}`} key={note.id}><span className="scrapbook-tape" aria-hidden="true" /><span className="scrapbook-symbol"><IconToken value={note.symbol} size={16} /></span><div className="scrapbook-card-top"><span>{note.category}</span><button aria-label={`Remove ${note.title}`} onClick={() => setNotes(current => current.filter(item => item.id !== note.id))}><Trash2 size={14} /></button></div><h3>{note.title}</h3>{note.text && <p>{note.text}</p>}<small>{new Date(note.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></article>)}<button className="scrapbook-add-card" onClick={() => setAddingNote(true)}><span><Plus size={18} strokeWidth={2} /></span><strong>Pin a new note</strong><small>Collect a thought before it drifts away.</small></button></div> : <div className="panel scrapbook-empty"><span className="empty-icon-badge"><Leaf size={18} strokeWidth={1.75} /></span><h2>No notes yet.</h2><p>Save a thought or drop in a page design you love.</p><button className="primary-action" onClick={() => setAddingNote(true)}><Plus size={14} /> Add your first note</button></div>}</section>
 }
 
 function PinterestModuleStrip({ module, setActive }: { module: string; setActive: (page: string) => void }) {
@@ -807,7 +764,7 @@ function App() {
             }
           />
           <Route path="/calendar" element={<Navigate to="/reminders" replace />} />
-          <Route path="/journal" element={<GrowthPage mood={mood} setActive={setActive} />} />
+          <Route path="/journal" element={<JournalGrowthPage mood={mood} setActive={setActive} />} />
           <Route path="/friends" element={<ConnectionsPage />} />
           <Route path="/pinterest" element={<PinterestHubPage setActive={setActive} />} />
           <Route path="/worlds" element={<WorldsPage worldTheme={worldTheme} onSelectWorld={setWorldTheme} totalXp={totalXp} habitsDone={doneHabits} habitsTotal={habits.length} />} />

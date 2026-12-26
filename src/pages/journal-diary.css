@@ -1,0 +1,1451 @@
+/* LifeSync Journal & Growth — Open-Book Diary & Custom Sticky Notes Studio */
+
+.jd-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Mode Bar */
+.jd-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.jd-mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.jd-mode-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.jd-mode-tabs button:hover {
+  color: var(--ink);
+}
+
+.jd-mode-tabs button.is-active {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.jd-tab-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(128, 118, 108, 0.18);
+  font-size: 10px;
+}
+
+.jd-mode-tabs button.is-active .jd-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.jd-mode-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Diary Toolbar */
+.jd-diary-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.jd-diary-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.jd-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.jd-tool-group button:not(.primary-action):not(.jd-sticker-btn) {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jd-tool-group button:not(.primary-action):not(.jd-sticker-btn).is-active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.jd-tool-group select {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.jd-ink-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.jd-ink-dots button {
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.jd-ink-dots button.is-active {
+  box-shadow: 0 0 0 2px var(--red);
+}
+
+.jd-sticker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--yellow-border);
+  background: var(--yellow-soft);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.jd-sticker-btn:hover {
+  border-color: var(--yellow);
+}
+
+/* Open Hardcover Book Spread */
+.jd-book-cover {
+  position: relative;
+  padding: 12px 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #3b2621, #261916 55%, #311f1b);
+  box-shadow:
+    0 24px 52px rgba(18, 12, 10, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-preset="linen"] .jd-book-cover {
+  background: linear-gradient(145deg, #3b4432, #252b1f 55%, #333a2b);
+}
+
+:root[data-preset="cherry"] .jd-book-cover {
+  background: linear-gradient(145deg, #4b2430, #2f171f 55%, #3f1f28);
+}
+
+.jd-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 14px;
+  height: 46px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #a6252c, #c93b3f);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  z-index: 5;
+}
+
+.jd-book-spread {
+  display: grid;
+  grid-template-columns: 315px 18px minmax(0, 1fr);
+  min-height: 560px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fbf6ec;
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 68, 50, 0.16),
+    -4px 0 0 -1px #efe6d7,
+    -7px 0 0 -2px #e2d5c1,
+    4px 0 0 -1px #efe6d7,
+    7px 0 0 -2px #e2d5c1;
+}
+
+/* Left Page */
+.jd-page-left {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 24px 22px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(215, 198, 174, 0.22), transparent 60%),
+    linear-gradient(90deg, #f8f1e4 0%, #fcf8f0 86%, #ede2d0 100%);
+  color: #2b211c;
+}
+
+.jd-date-nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.jd-date-nav button {
+  display: inline-grid;
+  place-items: center;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid #dfd3c0;
+  background: #fffdf9;
+  color: #4b3930;
+  cursor: pointer;
+}
+
+.jd-date-nav input[type="date"] {
+  flex: 1;
+  min-width: 118px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid #dfd3c0;
+  background: #fffdf9;
+  color: #2b211c;
+  font-size: 11px;
+}
+
+.jd-today-pill {
+  padding: 0 9px !important;
+  font-size: 10px;
+  font-weight: 700;
+  background: #b8292f !important;
+  border-color: #b8292f !important;
+  color: #fff !important;
+}
+
+.jd-date-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0 12px;
+  border-bottom: 1px dashed #d8c9b4;
+}
+
+.jd-date-num {
+  font: 600 50px/1 var(--font-editorial);
+  color: #9e2a2f;
+}
+
+.jd-date-hero strong {
+  display: block;
+  font: 600 18px var(--font-editorial);
+  color: #2b211c;
+}
+
+.jd-date-hero small {
+  color: #776558;
+  font-size: 12px;
+}
+
+.jd-left-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.jd-page-left .section-kicker {
+  color: #8b7768;
+}
+
+.jd-weather-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.jd-weather-row button {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid #dfd3c0;
+  background: #fffdf9;
+  color: #6b584d;
+  cursor: pointer;
+}
+
+.jd-weather-row button.is-active {
+  background: #2b211c;
+  border-color: #2b211c;
+  color: #f9eec4;
+}
+
+.jd-mood-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.jd-mood-chips button {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #dfd3c0;
+  background: #fffdf9;
+  color: #5b4a40;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jd-mood-chips button.is-active {
+  background: #b8292f;
+  border-color: #b8292f;
+  color: #fff;
+}
+
+.jd-prompt-card {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #e3d6c2;
+  background: rgba(255, 253, 249, 0.85);
+}
+
+.jd-prompt-card p {
+  margin: 6px 0 9px;
+  color: #3a2d26;
+  font: italic 13.5px/1.45 var(--font-editorial);
+}
+
+.jd-prompt-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jd-prompt-btns button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #d9cbb6;
+  background: #f5ede0;
+  color: #3a2d26;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jd-prompt-btns button:hover {
+  background: #e9dcc8;
+}
+
+.jd-archive-box {
+  margin-top: auto;
+}
+
+.jd-archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jd-archive-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #3f312a;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jd-archive-list button:hover {
+  background: rgba(235, 224, 206, 0.6);
+}
+
+.jd-archive-list button.is-active {
+  background: #fffdf9;
+  border-color: #d8c6ae;
+}
+
+.jd-archive-list span {
+  font-size: 9px;
+  font-weight: 700;
+  color: #9e2a2f;
+  white-space: nowrap;
+}
+
+.jd-archive-list strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.jd-muted-small {
+  color: #847264;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* Center Book Spine */
+.jd-spine {
+  background: linear-gradient(
+    90deg,
+    rgba(62, 42, 28, 0.05) 0%,
+    rgba(42, 26, 16, 0.22) 48%,
+    rgba(255, 255, 255, 0.25) 52%,
+    rgba(42, 26, 16, 0.14) 70%,
+    rgba(62, 42, 28, 0.03) 100%
+  );
+}
+
+/* Right Writing Page */
+.jd-page-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 34px 18px 54px;
+  background-color: #fcf8ef;
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.jd-page-right.paper-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    rgba(130, 114, 96, 0.24) 31px,
+    rgba(130, 114, 96, 0.24) 32px
+  );
+  background-position: 0 74px;
+}
+
+.jd-page-right.paper-dotted {
+  background-image: radial-gradient(rgba(110, 96, 80, 0.28) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+.jd-page-right.paper-grid {
+  background-image:
+    linear-gradient(rgba(120, 108, 92, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 108, 92, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.jd-page-right.paper-blank {
+  background-image: radial-gradient(circle at 100% 100%, rgba(220, 205, 182, 0.25), transparent 60%);
+}
+
+.jd-margin-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 38px;
+  width: 1.5px;
+  background: rgba(184, 41, 47, 0.24);
+  pointer-events: none;
+}
+
+.jd-entry-title {
+  width: 100%;
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(130, 114, 96, 0.22);
+  outline: none;
+  background: transparent;
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.jd-entry-title::placeholder,
+.jd-entry-body::placeholder {
+  color: rgba(110, 94, 80, 0.42);
+}
+
+.jd-entry-body {
+  flex: 1;
+  width: 100%;
+  min-height: 410px;
+  padding: 4px 0 24px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-size: 16.5px;
+  line-height: 32px;
+}
+
+.jd-page-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(130, 114, 96, 0.18);
+  color: #7c6b5e;
+  font-size: 11px;
+}
+
+.jd-clear-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: #8f2429;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Draggable Stickers on Diary Page */
+.jd-placed-sticker {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  z-index: 4;
+}
+
+.jd-placed-sticker:active {
+  cursor: grabbing;
+}
+
+.jd-placed-sticker.is-selected {
+  outline: 1.5px dashed #b8292f;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.jd-placed-sticker svg,
+.jd-placed-sticker img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+}
+
+.jd-placed-acts {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 3px 5px;
+  border-radius: 999px;
+  background: #1a1817;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.jd-placed-acts button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.jd-placed-acts button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* STICKY NOTES COMPOSER */
+.jd-notes-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.jd-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.jd-composer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.jd-composer-head h3 {
+  margin: 3px 0 0;
+  font: 600 22px var(--font-editorial);
+  color: var(--ink);
+}
+
+.jd-composer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.jd-composer-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jd-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.jd-field input,
+.jd-field textarea,
+.jd-field select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 12px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.jd-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.jd-format-pills,
+.jd-mini-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jd-format-pills button,
+.jd-mini-pills button {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jd-format-pills button.is-active,
+.jd-mini-pills button.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.jd-tone-swatches {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding-top: 3px;
+}
+
+.jd-tone-swatches button {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+}
+
+.jd-tone-swatches button.is-active {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.jd-sticker-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jd-check-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jd-check-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.jd-check-edit-row span {
+  flex: 1;
+}
+
+.jd-check-edit-row button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.jd-check-add {
+  display: flex;
+  gap: 6px;
+}
+
+.jd-check-add input {
+  flex: 1;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Composer Preview */
+.jd-composer-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jd-preview-stage {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  padding: 26px 18px 18px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong);
+  background: var(--canvas);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.jd-preview-stage .jd-note {
+  width: 100%;
+  max-width: 260px;
+}
+
+.jd-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Sticky Notes Board & All 7 Note Formats */
+.jd-notes-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+  padding-top: 8px;
+}
+
+.jd-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 18px 15px;
+  min-height: 175px;
+  border-radius: 10px;
+  box-shadow: 0 12px 26px rgba(18, 12, 10, 0.14);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  word-break: break-word;
+}
+
+.jd-note:hover {
+  transform: rotate(0deg) translateY(-3px) !important;
+  box-shadow: 0 16px 32px rgba(18, 12, 10, 0.2);
+}
+
+.jd-tilt-0 { transform: rotate(-1.2deg); }
+.jd-tilt-1 { transform: rotate(0.9deg); }
+.jd-tilt-2 { transform: rotate(-0.6deg); }
+.jd-tilt-3 { transform: rotate(1.4deg); }
+.jd-tilt-4 { transform: rotate(-1.5deg); }
+
+/* Paper Tones */
+.jd-tone-cream { background: #fbf6ec; color: #2b211c; border: 1px solid #e7dcc8; }
+.jd-tone-butter { background: #f9eec4; color: #2e2412; border: 1px solid #e8d48b; }
+.jd-tone-rose { background: #f6e1e2; color: #361f22; border: 1px solid #e4c1c4; }
+.jd-tone-sage { background: #e2ead9; color: #232c1d; border: 1px solid #c5d4b7; }
+.jd-tone-plum { background: #5f313e; color: #fbf4f6; border: 1px solid #7a4252; }
+.jd-tone-night { background: #221f22; color: #f4f0ec; border: 1px solid #3a343a; }
+
+/* Format 1: Sticky Square */
+.jd-note-sticky {
+  border-radius: 4px 4px 20px 4px;
+}
+
+/* Format 2: Lined Notepad */
+.jd-note-lined {
+  border-top: 10px solid #b8292f;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 23px,
+    rgba(110, 94, 80, 0.18) 23px,
+    rgba(110, 94, 80, 0.18) 24px
+  );
+  background-position: 0 14px;
+}
+
+/* Format 3: Quote Card */
+.jd-note-quote {
+  text-align: center;
+  padding: 24px 22px 18px;
+  border-radius: 16px;
+}
+
+.jd-quote-glyph {
+  font: 700 44px/0.7 var(--font-editorial);
+  color: var(--red);
+  opacity: 0.7;
+}
+
+.jd-note-quote p {
+  font-size: 16px !important;
+  font-style: italic;
+}
+
+/* Format 4: Torn Paper */
+.jd-note-torn {
+  border-radius: 3px;
+  clip-path: polygon(
+    0% 2%, 8% 0%, 19% 2.5%, 31% 0.5%, 45% 2%, 59% 0%, 73% 2%, 88% 0.5%, 100% 2%,
+    100% 98%, 90% 100%, 76% 97.5%, 61% 100%, 48% 98%, 34% 100%, 20% 97.5%, 8% 100%, 0% 98%
+  );
+  padding: 24px 20px 22px;
+}
+
+/* Format 5: Polaroid Note */
+.jd-note-polaroid {
+  padding: 12px 12px 16px;
+  background: #fffdfa !important;
+  color: #2b211c !important;
+  border: 1px solid #e4ddd2 !important;
+  border-radius: 4px;
+}
+
+.jd-polaroid-well {
+  display: grid;
+  place-items: center;
+  height: 145px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #f2ebe1;
+  padding: 10px;
+}
+
+.jd-polaroid-well svg,
+.jd-polaroid-well img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.jd-polaroid-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #847264;
+  font-size: 10px;
+}
+
+/* Format 6: Index Card */
+.jd-note-index {
+  border-radius: 6px;
+  background-image:
+    linear-gradient(to bottom, transparent 42px, rgba(184, 41, 47, 0.45) 42px, rgba(184, 41, 47, 0.45) 44px, transparent 44px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 22px, rgba(70, 96, 130, 0.14) 22px, rgba(70, 96, 130, 0.14) 23px);
+}
+
+/* Fasteners */
+.jd-fastener {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.jd-fastener-washi {
+  width: 72px;
+  height: 20px;
+  background: rgba(232, 220, 194, 0.88);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.jd-fastener-pin {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #b8292f;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+}
+
+.jd-fastener-clip {
+  color: #4b3d35;
+  top: -9px;
+  left: 24px;
+  transform: rotate(-18deg);
+}
+
+.jd-note-sticker {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  opacity: 0.94;
+}
+
+.jd-note-sticker svg,
+.jd-note-sticker-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.14));
+}
+
+.jd-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jd-note-cat {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.jd-note-acts {
+  display: flex;
+  gap: 4px;
+}
+
+.jd-note-acts button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(128, 118, 108, 0.16);
+  color: inherit;
+  cursor: pointer;
+}
+
+.jd-note-acts button:hover {
+  background: rgba(184, 41, 47, 0.22);
+}
+
+.jd-note h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.jd-note p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  padding-right: 26px;
+}
+
+.jd-note-date {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 9px;
+  opacity: 0.58;
+}
+
+/* Checklist inside note */
+.jd-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jd-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.jd-checklist li button {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin-top: 1px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.jd-checklist li.is-done button {
+  background: #b8292f;
+  border-color: #b8292f;
+  color: #fff;
+}
+
+.jd-checklist li.is-done span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Sticker Picker Modal */
+.jd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(14, 10, 10, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+.jd-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: 82vh;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+}
+
+.jd-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.jd-modal-head h3 {
+  margin: 3px 0 0;
+  font: 600 20px var(--font-editorial);
+  color: var(--ink);
+}
+
+.jd-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.jd-picker-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sidebar);
+  overflow-x: auto;
+}
+
+.jd-picker-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jd-picker-tabs button.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.jd-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jd-mini-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  width: fit-content;
+}
+
+.jd-mini-tabs button {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jd-mini-tabs button.is-active {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.jd-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.jd-sticker-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jd-sticker-tile:hover {
+  border-color: var(--red);
+  color: var(--ink);
+}
+
+.jd-sticker-svg {
+  width: 48px;
+  height: 44px;
+}
+
+.jd-sticker-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.jd-pin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.jd-pin-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  cursor: pointer;
+  text-align: left;
+}
+
+.jd-pin-tile img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.jd-pin-tile span {
+  padding: 6px 8px;
+  font-size: 10px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jd-picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.jd-upload-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jd-upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 22px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.jd-upload-zone:hover {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.jd-upload-zone small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.jd-or-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--subtle);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.jd-or-line::before,
+.jd-or-line::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.jd-url-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+.jd-url-row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.jd-url-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.jd-url-preview img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.jd-picker-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--red-soft);
+  color: var(--red-deep);
+  font-size: 11px;
+}
+
+/* Responsive Mobile Layout */
+@media (max-width: 960px) {
+  .jd-book-spread {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .jd-spine {
+    height: 12px;
+    background: linear-gradient(180deg, rgba(42, 26, 16, 0.18), rgba(255, 255, 255, 0.2), rgba(42, 26, 16, 0.08));
+  }
+  .jd-ribbon {
+    left: auto;
+    right: 16px;
+    transform: none;
+    width: 11px;
+    height: 22px;
+  }
+  .jd-composer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jd-notes-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .jd-mode-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 14px;
+    overflow: visible;
+  }
+  .jd-mode-tabs button {
+    justify-content: center;
+    padding: 7px 6px;
+    font-size: 10.5px;
+    gap: 4px;
+  }
+  .jd-tab-count {
+    display: none;
+  }
+  .jd-book-cover {
+    padding: 8px 8px 12px;
+    border-radius: 14px;
+  }
+  .jd-page-left {
+    padding: 26px 16px 18px;
+  }
+  .jd-page-right {
+    padding: 20px 18px 16px 32px;
+    min-height: 400px;
+  }
+  .jd-margin-line {
+    left: 22px;
+  }
+  .jd-entry-title {
+    font-size: 22px;
+  }
+  .jd-entry-body {
+    min-height: 300px;
+    font-size: 15px;
+  }
+  .jd-row-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jd-notes-wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jd-sticker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .jd-pin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
