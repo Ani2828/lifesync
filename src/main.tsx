@@ -6,6 +6,7 @@ import App from './App.tsx'
 import './theme.css'
 import './components/visuals/visuals.css'
 import './components/worlds/worlds.css'
+import './pages/calendar.css'
 import './pinterest-themes.css'
 import { ErrorBoundary, LoadingScreen } from './AppStates.tsx'
 import { initializeCloudData } from './lib/supabase.ts'
@@ -30,7 +31,7 @@ const root = createRoot(document.getElementById('root')!)
 root.render(<LoadingScreen />)
 
 const startupTimeout = new Promise<void>(resolve => {
-  window.setTimeout(resolve, 2500)
+  window.setTimeout(resolve, 5000)
 })
 
 void Promise.race([

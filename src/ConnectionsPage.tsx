@@ -61,6 +61,19 @@ export default function ConnectionsPage() {
   const syncEnabled = Boolean(userId && hasSyncConsent(userId))
 
   useEffect(() => subscribeSyncStatus(setSyncState), [])
+  useEffect(() => {
+    const syncAuth = () => {
+      const next = readSession()
+      setSession(next)
+      if (next && isSupabaseConfigured() && !hasSyncConsent(next.user.id) && !hasDeclinedSyncConsent(next.user.id)) {
+        setPendingConsentUserId(next.user.id)
+      }
+      const err = consumeOAuthError()
+      if (err) showMessage(err, 'error')
+    }
+    window.addEventListener('lifesync:session-changed', syncAuth)
+    return () => window.removeEventListener('lifesync:session-changed', syncAuth)
+  }, [])
   useEffect(() => localStorage.setItem('lifesync-group-activities', JSON.stringify(activities)), [activities])
   useEffect(() => localStorage.setItem('lifesync-shared-goals', JSON.stringify(goals)), [goals])
   useEffect(() => {

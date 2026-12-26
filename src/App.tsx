@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown,
+  ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BellRing, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown,
   Circle, Clock3, Compass, Droplets, Flame, Flower2, Heart, Home, Layers, Leaf, Menu, Plus, RefreshCw,
   Search, Sparkles, Sprout, Sun, Target, Trash2, Users, Wallet, X, Images,
   Pencil, ChartNoAxesCombined, Activity, Moon, Footprints, ImageUp,
@@ -22,6 +22,8 @@ import MobileBottomNav from './components/MobileBottomNav'
 import PlansPage from './pages/PlansPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import WorldsPage from './pages/WorldsPage'
+import CalendarRemindersPage from './pages/CalendarRemindersPage'
+import { useReminderAlerts } from './hooks/useReminderAlerts'
 import { PAGE_ROUTES, ROUTE_TO_PAGE, getToday, nextId, readSaved, saveLocal, toDateKey } from './utils/storage'
 import type {
   BookVerseBook,
@@ -264,7 +266,7 @@ const navigation = [
   { name: 'Pinterest Hub', icon: Images },
   { name: 'Health', icon: Heart }, { name: 'Money', icon: Wallet },
   { name: 'Family & Friends', icon: Users }, { name: 'Library', icon: BookOpen },
-  { name: 'Daily Reminders', icon: Bell }, { name: 'Journal & Growth', icon: Sprout }, { name: 'Vision Board', icon: Images },
+  { name: 'Calendar & Reminders', icon: BellRing }, { name: 'Journal & Growth', icon: Sprout }, { name: 'Vision Board', icon: Images },
   { name: 'XP Worlds', icon: Layers },
   { name: 'Analytics', icon: ChartNoAxesCombined },
 ]
@@ -403,19 +405,7 @@ function GrowthPage({ mood, setActive }: { mood: string; setActive: (page: strin
   return <section className="growth-page"><div className="growth-hero scrapbook-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> JOURNAL</span><h1>Journal & growth<span className="title-period">.</span></h1><p>Gather the moments, thoughts, and tiny reminders you want to keep close.</p></div><span className="growth-hero-art"><Leaf size={26} strokeWidth={1.6} /></span></div><div className="growth-layout"><form className="panel growth-compose" onSubmit={saveReflection}><span className="section-kicker">TODAY’S PAGE</span><h2>What’s on your mind?</h2><p>A private daily reflection, saved here on this device.</p><textarea value={reflection} onChange={event => setReflection(event.target.value)} rows={5} placeholder="Today, I noticed…" maxLength={1200} /><div className="growth-compose-foot"><small>{mood ? `Your check-in today: ${mood}` : 'A sentence or two is plenty.'}</small><button className="save-button" type="submit" disabled={!reflection.trim()}>Save today’s page <ArrowRight size={14} /></button></div></form><aside className="panel growth-prompt scrapbook-prompt"><span className="note-flower"><Leaf size={18} strokeWidth={1.75} /></span><span className="section-kicker">PRIVATE BY DEFAULT</span><h3>Saved on this device.</h3><p>Write reflections, save notes, or upload journal page images privately.</p></aside></div><div className="scrapbook-board-heading"><div><span className="section-kicker">YOUR PINNED THOUGHTS</span><h2>A board of little things</h2><p>Notes, keepsakes, and reminders to come back to.</p></div><div className="scrapbook-heading-actions"><button className="health-secondary" onClick={() => setActive('Pinterest Hub')}>Pinterest Hub <ArrowRight size={13} /></button><button className="primary-action" onClick={() => setAddingNote(value => !value)}><Plus size={15} /> Add a note</button></div></div>{addingNote && <form className="panel scrapbook-note-form" onSubmit={saveNote}><div className="scrapbook-form-heading"><div><span className="section-kicker">PIN SOMETHING HERE</span><h3>A note to keep</h3></div><button type="button" aria-label="Close note form" onClick={() => setAddingNote(false)}><X size={17} /></button></div><div className="scrapbook-form-grid"><label>Title<input value={noteTitle} onChange={event => setNoteTitle(event.target.value)} placeholder="A little thing to remember" maxLength={70} /></label><label>Collection<select value={category} onChange={event => setCategory(event.target.value)}><option>Little joys</option><option>Things I’m learning</option><option>For later</option><option>Daily reflection</option><option>Words to keep</option></select></label><label className="scrapbook-note-body">Your note<textarea value={noteText} onChange={event => setNoteText(event.target.value)} rows={4} placeholder="Write a thought, quote, idea, or reminder…" maxLength={500} /></label><label>Icon<select value={symbol} onChange={event => setSymbol(event.target.value)}>{iconChoices.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></label><label>Paper color<select value={tone} onChange={event => setTone(event.target.value)}><option value="rose">Dusty rose</option><option value="cream">Warm paper</option><option value="plum">Berry ink</option><option value="sage">Soft sage</option><option value="night">Midnight</option></select></label></div><div className="scrapbook-form-actions"><button type="button" className="cancel-button" onClick={() => setAddingNote(false)}>Maybe later</button><button className="save-button" type="submit">Pin this note <ArrowRight size={14} /></button></div></form>}<div className="journal-import-area"><input ref={pageInput} type="file" accept="image/*" hidden onChange={event => { importJournalPage(event.target.files?.[0]); event.currentTarget.value = '' }} /><div className={`journal-dropzone ${dragging ? 'journal-dropzone-active' : ''}`} role="button" tabIndex={0} onClick={() => pageInput.current?.click()} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pageInput.current?.click() } }} onDragOver={event => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); importJournalPage(event.dataTransfer.files[0]) }}><span className="journal-drop-icon"><Images size={17} /></span><strong>Drop in a journal page you love</strong><small>Drag an image saved from Pinterest here, or browse · under 1.5 MB</small></div>{pageError && <p className="journal-import-error" role="alert">{pageError}</p>}</div>{(pages.length > 0 || notes.length > 0) ? <div className="scrapbook-board">{pages.map(page => <article className="scrapbook-page-card" key={page.id}><img src={page.image} alt={`Journal page: ${page.name}`} /><div className="scrapbook-page-caption"><span>{page.name}{page.boardName && <small>From {page.boardName}</small>}</span>{page.sourceUrl && <a href={page.sourceUrl} target="_blank" rel="noreferrer">Open Pin</a>}<button aria-label={`Remove journal page ${page.name}`} onClick={() => setPages(current => current.filter(item => item.id !== page.id))}><Trash2 size={14} /></button></div><span className="scrapbook-tape" aria-hidden="true" /></article>)}{notes.map((note, index) => <article className={`scrapbook-card scrapbook-${note.tone} scrapbook-card-${index % 5}`} key={note.id}><span className="scrapbook-tape" aria-hidden="true" /><span className="scrapbook-symbol"><IconToken value={note.symbol} size={16} /></span><div className="scrapbook-card-top"><span>{note.category}</span><button aria-label={`Remove ${note.title}`} onClick={() => setNotes(current => current.filter(item => item.id !== note.id))}><Trash2 size={14} /></button></div><h3>{note.title}</h3>{note.text && <p>{note.text}</p>}<small>{new Date(note.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></article>)}<button className="scrapbook-add-card" onClick={() => setAddingNote(true)}><span><Plus size={18} strokeWidth={2} /></span><strong>Pin a new note</strong><small>Collect a thought before it drifts away.</small></button></div> : <div className="panel scrapbook-empty"><span className="empty-icon-badge"><Leaf size={18} strokeWidth={1.75} /></span><h2>No notes yet.</h2><p>Save a thought or drop in a page design you love.</p><button className="primary-action" onClick={() => setAddingNote(true)}><Plus size={14} /> Add your first note</button></div>}</section>
 }
 
-function DailyRemindersPage() {
-  const [reminders, setReminders] = useState<DailyReminder[]>(() => readSaved('lifesync-daily-reminders', []))
-  const [title, setTitle] = useState('')
-  const [time, setTime] = useState('09:00')
-  const today = getToday()
-  useEffect(() => localStorage.setItem('lifesync-daily-reminders', JSON.stringify(reminders)), [reminders])
-  function addReminder(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); if (!title.trim()) return; setReminders(current => [...current, { id: Date.now(), title: title.trim(), time, doneDate: '' }].sort((a,b) => a.time.localeCompare(b.time))); setTitle('') }
-  function toggle(id: number) { setReminders(current => current.map(item => item.id === id ? { ...item, doneDate: item.doneDate === today ? '' : today } : item)) }
-  const done = reminders.filter(item => item.doneDate === today).length
-  return <section className="reminders-page"><div className="reminders-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> REMINDERS</span><h1>Daily reminders<span className="title-period">.</span></h1><p>Simple daily reminders with check-off tracking.</p></div><span className="reminders-hero-art"><Bell size={24} strokeWidth={1.75} /></span></div><div className="reminders-summary panel"><div><span className="section-kicker">TODAY</span><h2>{done} of {reminders.length} reminders tended</h2><div className="health-progress-track"><span style={{ width: `${reminders.length ? done / reminders.length * 100 : 0}%` }} /></div></div><span className="reminders-summary-mark"><CheckCircle2 size={18} strokeWidth={1.75} /></span></div><form className="panel reminder-add-form" onSubmit={addReminder}><label>What do you want to remember?<input value={title} onChange={event => setTitle(event.target.value)} placeholder="Take vitamins, water the plants…" required maxLength={90} /></label><label>Time<input type="time" value={time} onChange={event => setTime(event.target.value)} /></label><button className="primary-action" type="submit"><Plus size={15} /> Add reminder</button></form>{reminders.length ? <div className="daily-reminder-list">{reminders.map(reminder => { const complete = reminder.doneDate === today; return <article className={`panel daily-reminder ${complete ? 'daily-reminder-done' : ''}`} key={reminder.id}><button className="reminder-check" onClick={() => toggle(reminder.id)} aria-label={complete ? 'Mark reminder incomplete' : 'Mark reminder complete'}>{complete ? <Check size={14} /> : null}</button><span className="reminder-time">{reminder.time}</span><strong>{reminder.title}</strong><span className="reminder-status">{complete ? 'Done for today' : 'Today'}</span><button className="reminder-delete" aria-label={`Delete ${reminder.title}`} onClick={() => setReminders(current => current.filter(item => item.id !== reminder.id))}><Trash2 size={14} /></button></article>})}</div> : <div className="panel reminders-empty"><span className="empty-icon-badge"><Bell size={18} strokeWidth={1.75} /></span><h2>No reminders yet.</h2><p>Add a daily reminder and check it off as you go.</p></div>}</section>
-}
-
-const inspirationModules = ['Today', 'Plans', 'Health', 'Money', 'Family & Friends', 'Library', 'Journal & Growth', 'Vision Board', 'Daily Reminders', 'Analytics']
+const inspirationModules = ['Today', 'Plans', 'Health', 'Money', 'Family & Friends', 'Library', 'Journal & Growth', 'Vision Board', 'Calendar & Reminders', 'Analytics']
 
 function PinterestHubPage({ setActive }: { setActive: (page: string) => void }) {
   const [status, setStatus] = useState<PinterestStatus>({ configured: false, connected: false })
@@ -515,6 +505,25 @@ function App() {
     saveLocal('lifesync-world-theme', worldTheme)
   }, [worldTheme])
   const [tasks, setTasks] = useState<Task[]>(() => readSaved('lifesync-tasks', initialTasks))
+  const [reminders, setReminders] = useState<DailyReminder[]>(() => readSaved('lifesync-daily-reminders', []))
+  useEffect(() => { saveLocal('lifesync-daily-reminders', reminders) }, [reminders])
+  const { permission: alertPermission, enableAlerts, sendTestAlert, activeAlert, dismissAlert } = useReminderAlerts(tasks, reminders)
+  const addReminder = (titleText: string, remTime: string) => {
+    setReminders(current =>
+      [...current, { id: nextId(current), title: titleText, time: remTime, doneDate: '' }].sort((a, b) =>
+        a.time.localeCompare(b.time),
+      ),
+    )
+  }
+  const toggleReminder = (id: number) => {
+    const todayKey = getToday()
+    setReminders(current =>
+      current.map(item => (item.id === id ? { ...item, doneDate: item.doneDate === todayKey ? '' : todayKey } : item)),
+    )
+  }
+  const deleteReminder = (id: number) => {
+    setReminders(current => current.filter(item => item.id !== id))
+  }
   const [habits, setHabits] = useState<Habit[]>(() => readSaved('lifesync-habits', initialHabits))
   const [wellnessLogs, setWellnessLogs] = useState<WellnessLog[]>(() => readSaved('lifesync-wellness', []))
   const [waterCount, setWaterCount] = useState<number>(() => {
@@ -755,7 +764,7 @@ function App() {
   }
 
   const pendingTasksToday = todayTasks.filter(task => !task.done)
-  const pendingRemindersToday = readSaved<DailyReminder[]>('lifesync-daily-reminders', []).filter(item => item.doneDate !== today)
+  const pendingRemindersToday = reminders.filter(item => item.doneDate !== today)
   const notifCount = pendingTasksToday.length + pendingRemindersToday.length
   const searchNeedle = searchQuery.trim().toLowerCase()
   const matchedPages = navigation.filter(item => !searchNeedle || item.name.toLowerCase().includes(searchNeedle))
@@ -788,7 +797,7 @@ function App() {
     </aside>
 
     <main id="main-content" className="main-content" tabIndex={-1}>
-      <header className="topbar"><button type="button" className="menu-button" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><div className="breadcrumb">My space <span>/</span> <strong>{active}</strong></div><div className="top-actions"><div className="preset-picker" role="group" aria-label="Color theme">{([{ id: 'crimson', label: 'Crimson Noir', swatch: '#b8292f' }, { id: 'espresso', label: 'Espresso Cream', swatch: '#a8543d' }, { id: 'linen', label: 'Olive & Linen', swatch: '#526344' }, { id: 'cherry', label: 'Dusty Cherry', swatch: '#8e4252' }] as const).map(item => <button key={item.id} type="button" className={`preset-swatch ${preset === item.id ? 'is-active' : ''}`} style={{ background: item.swatch }} title={item.label} aria-label={`${item.label} theme`} aria-pressed={preset === item.id} onClick={() => setPreset(item.id)} />)}</div><button type="button" className="theme-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}<span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span></button><button type="button" className="icon-button" aria-label="Search (Ctrl+K)" onClick={() => { setNotifOpen(false); setSearchOpen(true) }}><Search size={18} /></button><div className="notif-wrap"><button type="button" className="icon-button notification-button" aria-label={`Notifications (${notifCount} pending today)`} aria-expanded={notifOpen} onClick={() => { setSearchOpen(false); setNotifOpen(open => !open) }}><Bell size={18} />{notifCount > 0 && <i />}</button>{notifOpen && <div className="notif-popover" role="region" aria-label="Today's notifications"><div className="notif-head"><strong>Today ({notifCount})</strong><button type="button" aria-label="Close notifications" onClick={() => setNotifOpen(false)}><X size={14} /></button></div>{notifCount === 0 ? <p className="notif-empty">All caught up for today.</p> : <div className="notif-list">{pendingTasksToday.slice(0, 4).map(task => <button key={`nt-${task.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Today') }}><span>{task.title}</span><small>{task.time} · Task</small></button>)}{pendingRemindersToday.slice(0, 4).map(rem => <button key={`nr-${rem.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Daily Reminders') }}><span>{rem.title}</span><small>{rem.time} · Reminder</small></button>)}</div>}</div>}</div><button type="button" className="top-avatar" onClick={() => setActive('Family & Friends')} title={accountName} aria-label={accountSession ? `Account: ${accountName}` : 'Sign in'} style={{ border: 0, cursor: 'pointer' }}>{accountInitial}</button></div></header>
+      <header className="topbar"><button type="button" className="menu-button" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><div className="breadcrumb">My space <span>/</span> <strong>{active}</strong></div><div className="top-actions"><div className="preset-picker" role="group" aria-label="Color theme">{([{ id: 'crimson', label: 'Crimson Noir', swatch: '#b8292f' }, { id: 'espresso', label: 'Espresso Cream', swatch: '#a8543d' }, { id: 'linen', label: 'Olive & Linen', swatch: '#526344' }, { id: 'cherry', label: 'Dusty Cherry', swatch: '#8e4252' }] as const).map(item => <button key={item.id} type="button" className={`preset-swatch ${preset === item.id ? 'is-active' : ''}`} style={{ background: item.swatch }} title={item.label} aria-label={`${item.label} theme`} aria-pressed={preset === item.id} onClick={() => setPreset(item.id)} />)}</div><button type="button" className="theme-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}<span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span></button><button type="button" className="icon-button" aria-label="Search (Ctrl+K)" onClick={() => { setNotifOpen(false); setSearchOpen(true) }}><Search size={18} /></button><div className="notif-wrap"><button type="button" className="icon-button notification-button" aria-label={`Notifications (${notifCount} pending today)`} aria-expanded={notifOpen} onClick={() => { setSearchOpen(false); setNotifOpen(open => !open) }}><Bell size={18} />{notifCount > 0 && <i />}</button>{notifOpen && <div className="notif-popover" role="region" aria-label="Today's notifications"><div className="notif-head"><strong>Today ({notifCount})</strong><button type="button" aria-label="Close notifications" onClick={() => setNotifOpen(false)}><X size={14} /></button></div>{notifCount === 0 ? <p className="notif-empty">All caught up for today.</p> : <div className="notif-list">{pendingTasksToday.slice(0, 4).map(task => <button key={`nt-${task.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Today') }}><span>{task.title}</span><small>{task.time} · Task</small></button>)}{pendingRemindersToday.slice(0, 4).map(rem => <button key={`nr-${rem.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Calendar & Reminders') }}><span>{rem.title}</span><small>{rem.time} · Reminder</small></button>)}</div>}</div>}</div><button type="button" className="top-avatar" onClick={() => setActive('Family & Friends')} title={accountName} aria-label={accountSession ? `Account: ${accountName}` : 'Sign in'} style={{ border: 0, cursor: 'pointer' }}>{accountInitial}</button></div></header>
       <OfflineBanner />
       <XpCard tasks={tasks} habits={habits} onXpChange={setTotalXp} />
       <div className="dashboard">
@@ -837,7 +846,27 @@ function App() {
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/money" element={<MoneyPage />} />
           <Route path="/vision" element={<VisionBoardPage />} />
-          <Route path="/reminders" element={<DailyRemindersPage />} />
+          <Route
+            path="/reminders"
+            element={
+              <CalendarRemindersPage
+                tasks={tasks}
+                habits={habits}
+                reminders={reminders}
+                toggleTask={toggleTask}
+                openAddTask={openAddTask}
+                openEditTask={openEditTask}
+                deleteTask={deleteTask}
+                addReminder={addReminder}
+                toggleReminder={toggleReminder}
+                deleteReminder={deleteReminder}
+                permission={alertPermission}
+                onEnableAlerts={enableAlerts}
+                onTestAlert={sendTestAlert}
+              />
+            }
+          />
+          <Route path="/calendar" element={<Navigate to="/reminders" replace />} />
           <Route path="/journal" element={<GrowthPage mood={mood} setActive={setActive} />} />
           <Route path="/friends" element={<ConnectionsPage />} />
           <Route path="/pinterest" element={<PinterestHubPage setActive={setActive} />} />
@@ -851,6 +880,33 @@ function App() {
 
     <MobileBottomNav onOpenMenu={() => setMenuOpen(true)} />
 
+    {activeAlert && (
+      <div className="reminder-alert-toast" role="alert" aria-live="assertive">
+        <span className="reminder-alert-icon"><BellRing size={16} strokeWidth={2} /></span>
+        <div className="reminder-alert-copy">
+          <strong>{activeAlert.title}</strong>
+          <small>{activeAlert.time} · {activeAlert.kind === 'task' ? 'Task due now' : activeAlert.kind === 'reminder' ? 'Daily reminder' : 'Alert check'}</small>
+        </div>
+        <div className="reminder-alert-actions">
+          {activeAlert.id !== undefined && activeAlert.kind !== 'test' && (
+            <button
+              type="button"
+              className="reminder-alert-done"
+              onClick={() => {
+                if (activeAlert.kind === 'task' && activeAlert.id !== undefined) toggleTask(activeAlert.id)
+                else if (activeAlert.kind === 'reminder' && activeAlert.id !== undefined) toggleReminder(activeAlert.id)
+                dismissAlert()
+              }}
+            >
+              Done
+            </button>
+          )}
+          <button type="button" className="reminder-alert-close" onClick={dismissAlert} aria-label="Dismiss alert">
+            <X size={15} />
+          </button>
+        </div>
+      </div>
+    )}
     {storageWarning && <div className="storage-warning" role="alert"><span>{storageWarning}</span><button type="button" onClick={() => setStorageWarning('')} aria-label="Dismiss storage warning"><X size={14} /></button></div>}
     {undoItem && <div className="undo-toast" role="status" aria-live="polite"><span>Deleted {undoItem.kind === 'task' ? `“${undoItem.item.title}”` : `“${undoItem.item.name}”`}.</span><button type="button" className="undo-action" onClick={undoDelete}>Undo</button><button type="button" className="undo-dismiss" onClick={() => setUndoItem(null)} aria-label="Dismiss"><X size={14} /></button></div>}
     {modalOpen && <div className="modal-backdrop" onClick={event => { if (event.target === event.currentTarget) setModalOpen(false) }}><form className="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" onSubmit={saveTask} noValidate><div className="modal-heading"><div><span className="section-kicker">MAKE A LITTLE PLAN</span><h2 id="task-modal-title">{editingId !== null ? 'Edit this plan' : 'Add to your day'}</h2></div><button type="button" aria-label="Close" onClick={() => setModalOpen(false)}><X size={19} /></button></div><label>What would you like to do?<input value={title} onChange={event => { setTitle(event.target.value); if (taskError) setTaskError('') }} placeholder="A small thing that matters…" maxLength={100} autoFocus /></label><div className="modal-fields"><label>Date<input type="date" value={date} onChange={event => { setDate(event.target.value); if (taskError) setTaskError('') }} /></label><label>Time<input type="time" value={time} onChange={event => { setTime(event.target.value); if (taskError) setTaskError('') }} /></label></div><label>Energy needed<select value={priority} onChange={event => setPriority(event.target.value as Task['priority'])}><option value="Low">Light lift</option><option value="Medium">A little focus</option><option value="High">Big focus</option></select></label>{taskError && <p className="modal-error" role="alert">{taskError}</p>}<div className="modal-buttons"><button type="button" className="cancel-button" onClick={() => setModalOpen(false)}>Maybe later</button><button type="submit" className="save-button">{editingId !== null ? 'Update plan' : 'Save my plan'} <ArrowRight size={15} /></button></div></form></div>}

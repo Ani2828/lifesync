@@ -36,7 +36,7 @@ export const PAGE_ROUTES: Record<string, string> = {
   Money: '/money',
   'Family & Friends': '/friends',
   Library: '/library',
-  'Daily Reminders': '/reminders',
+  'Calendar & Reminders': '/reminders',
   'Journal & Growth': '/journal',
   'Vision Board': '/vision',
   'XP Worlds': '/worlds',

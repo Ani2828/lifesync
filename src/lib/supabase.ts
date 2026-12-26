@@ -100,7 +100,10 @@ export async function captureOAuthSessionFromUrl(): Promise<LifeSyncSession | nu
     hashParams.get('error') ||
     searchParams.get('error')
   if (oauthError) {
-    try { sessionStorage.setItem(oauthErrorKey, oauthError) } catch { /* ignore storage errors */ }
+    const friendly = /provider is not enabled|unsupported provider/i.test(oauthError)
+      ? 'Google Sign-In is not enabled yet in Supabase. Go to Supabase → Authentication → Providers → Google, toggle it ON, and add your Google Client ID & Secret.'
+      : oauthError
+    try { sessionStorage.setItem(oauthErrorKey, friendly) } catch { /* ignore storage errors */ }
     searchParams.delete('error')
     searchParams.delete('error_description')
     const nextSearch = searchParams.toString()
@@ -108,8 +111,22 @@ export async function captureOAuthSessionFromUrl(): Promise<LifeSyncSession | nu
     return null
   }
 
+  const pkceCode = searchParams.get('code')
   const accessToken = hashParams.get('access_token')
-  if (!accessToken) return null
+  if (!accessToken) {
+    if (pkceCode) {
+      try {
+        sessionStorage.setItem(
+          oauthErrorKey,
+          'Supabase returned a PKCE code (?code=...) instead of a session token. In Supabase Auth settings or client setup, switch to Implicit flow or let us enable the official Supabase JS SDK.',
+        )
+      } catch { /* ignore */ }
+      searchParams.delete('code')
+      const nextSearch = searchParams.toString()
+      window.history.replaceState({}, document.title, `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`)
+    }
+    return null
+  }
   const refreshToken = hashParams.get('refresh_token') || ''
   const expiresIn = Number(hashParams.get('expires_in') || 3600)
 
