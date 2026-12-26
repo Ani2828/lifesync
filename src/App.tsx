@@ -23,6 +23,7 @@ import PlansPage from './pages/PlansPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import WorldsPage from './pages/WorldsPage'
 import CalendarRemindersPage from './pages/CalendarRemindersPage'
+import PinterestHubPage, { type PinterestInspiration } from './pages/PinterestHubPage'
 import { useReminderAlerts } from './hooks/useReminderAlerts'
 import { PAGE_ROUTES, ROUTE_TO_PAGE, getToday, nextId, readSaved, saveLocal, toDateKey } from './utils/storage'
 import type {
@@ -44,10 +45,6 @@ import type {
 import './App.css'
 import XpCard from './XpCard'
 import './playful.css'
-type PinterestStatus = { configured: boolean; connected: boolean }
-type PinterestBoard = { id: string; name: string; pin_count?: number; media?: { image_cover_url?: string } }
-type PinterestPin = { id: string; title?: string; description?: string; link?: string; media?: { images?: Record<string, { url?: string }> } }
-type PinterestInspiration = { id: string; pinId: string; title: string; image: string; sourceUrl: string; boardName: string; modules: string[]; syncedAt: number }
 type OcrEngine = { createWorker: (language: string, oem?: number, options?: { logger?: (event: { status?: string; progress?: number }) => void }) => Promise<{ recognize: (image: File) => Promise<{ data: { text: string } }>; terminate: () => Promise<void> }> }
 
 function loadOcrEngine(): Promise<OcrEngine> {
@@ -405,77 +402,6 @@ function GrowthPage({ mood, setActive }: { mood: string; setActive: (page: strin
   return <section className="growth-page"><div className="growth-hero scrapbook-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> JOURNAL</span><h1>Journal & growth<span className="title-period">.</span></h1><p>Gather the moments, thoughts, and tiny reminders you want to keep close.</p></div><span className="growth-hero-art"><Leaf size={26} strokeWidth={1.6} /></span></div><div className="growth-layout"><form className="panel growth-compose" onSubmit={saveReflection}><span className="section-kicker">TODAY’S PAGE</span><h2>What’s on your mind?</h2><p>A private daily reflection, saved here on this device.</p><textarea value={reflection} onChange={event => setReflection(event.target.value)} rows={5} placeholder="Today, I noticed…" maxLength={1200} /><div className="growth-compose-foot"><small>{mood ? `Your check-in today: ${mood}` : 'A sentence or two is plenty.'}</small><button className="save-button" type="submit" disabled={!reflection.trim()}>Save today’s page <ArrowRight size={14} /></button></div></form><aside className="panel growth-prompt scrapbook-prompt"><span className="note-flower"><Leaf size={18} strokeWidth={1.75} /></span><span className="section-kicker">PRIVATE BY DEFAULT</span><h3>Saved on this device.</h3><p>Write reflections, save notes, or upload journal page images privately.</p></aside></div><div className="scrapbook-board-heading"><div><span className="section-kicker">YOUR PINNED THOUGHTS</span><h2>A board of little things</h2><p>Notes, keepsakes, and reminders to come back to.</p></div><div className="scrapbook-heading-actions"><button className="health-secondary" onClick={() => setActive('Pinterest Hub')}>Pinterest Hub <ArrowRight size={13} /></button><button className="primary-action" onClick={() => setAddingNote(value => !value)}><Plus size={15} /> Add a note</button></div></div>{addingNote && <form className="panel scrapbook-note-form" onSubmit={saveNote}><div className="scrapbook-form-heading"><div><span className="section-kicker">PIN SOMETHING HERE</span><h3>A note to keep</h3></div><button type="button" aria-label="Close note form" onClick={() => setAddingNote(false)}><X size={17} /></button></div><div className="scrapbook-form-grid"><label>Title<input value={noteTitle} onChange={event => setNoteTitle(event.target.value)} placeholder="A little thing to remember" maxLength={70} /></label><label>Collection<select value={category} onChange={event => setCategory(event.target.value)}><option>Little joys</option><option>Things I’m learning</option><option>For later</option><option>Daily reflection</option><option>Words to keep</option></select></label><label className="scrapbook-note-body">Your note<textarea value={noteText} onChange={event => setNoteText(event.target.value)} rows={4} placeholder="Write a thought, quote, idea, or reminder…" maxLength={500} /></label><label>Icon<select value={symbol} onChange={event => setSymbol(event.target.value)}>{iconChoices.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></label><label>Paper color<select value={tone} onChange={event => setTone(event.target.value)}><option value="rose">Dusty rose</option><option value="cream">Warm paper</option><option value="plum">Berry ink</option><option value="sage">Soft sage</option><option value="night">Midnight</option></select></label></div><div className="scrapbook-form-actions"><button type="button" className="cancel-button" onClick={() => setAddingNote(false)}>Maybe later</button><button className="save-button" type="submit">Pin this note <ArrowRight size={14} /></button></div></form>}<div className="journal-import-area"><input ref={pageInput} type="file" accept="image/*" hidden onChange={event => { importJournalPage(event.target.files?.[0]); event.currentTarget.value = '' }} /><div className={`journal-dropzone ${dragging ? 'journal-dropzone-active' : ''}`} role="button" tabIndex={0} onClick={() => pageInput.current?.click()} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pageInput.current?.click() } }} onDragOver={event => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); importJournalPage(event.dataTransfer.files[0]) }}><span className="journal-drop-icon"><Images size={17} /></span><strong>Drop in a journal page you love</strong><small>Drag an image saved from Pinterest here, or browse · under 1.5 MB</small></div>{pageError && <p className="journal-import-error" role="alert">{pageError}</p>}</div>{(pages.length > 0 || notes.length > 0) ? <div className="scrapbook-board">{pages.map(page => <article className="scrapbook-page-card" key={page.id}><img src={page.image} alt={`Journal page: ${page.name}`} /><div className="scrapbook-page-caption"><span>{page.name}{page.boardName && <small>From {page.boardName}</small>}</span>{page.sourceUrl && <a href={page.sourceUrl} target="_blank" rel="noreferrer">Open Pin</a>}<button aria-label={`Remove journal page ${page.name}`} onClick={() => setPages(current => current.filter(item => item.id !== page.id))}><Trash2 size={14} /></button></div><span className="scrapbook-tape" aria-hidden="true" /></article>)}{notes.map((note, index) => <article className={`scrapbook-card scrapbook-${note.tone} scrapbook-card-${index % 5}`} key={note.id}><span className="scrapbook-tape" aria-hidden="true" /><span className="scrapbook-symbol"><IconToken value={note.symbol} size={16} /></span><div className="scrapbook-card-top"><span>{note.category}</span><button aria-label={`Remove ${note.title}`} onClick={() => setNotes(current => current.filter(item => item.id !== note.id))}><Trash2 size={14} /></button></div><h3>{note.title}</h3>{note.text && <p>{note.text}</p>}<small>{new Date(note.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></article>)}<button className="scrapbook-add-card" onClick={() => setAddingNote(true)}><span><Plus size={18} strokeWidth={2} /></span><strong>Pin a new note</strong><small>Collect a thought before it drifts away.</small></button></div> : <div className="panel scrapbook-empty"><span className="empty-icon-badge"><Leaf size={18} strokeWidth={1.75} /></span><h2>No notes yet.</h2><p>Save a thought or drop in a page design you love.</p><button className="primary-action" onClick={() => setAddingNote(true)}><Plus size={14} /> Add your first note</button></div>}</section>
 }
 
-const inspirationModules = ['Today', 'Plans', 'Health', 'Money', 'Family & Friends', 'Library', 'Journal & Growth', 'Vision Board', 'Calendar & Reminders', 'Analytics']
-
-function PinterestHubPage({ setActive }: { setActive: (page: string) => void }) {
-  const [status, setStatus] = useState<PinterestStatus>({ configured: false, connected: false })
-  const [boards, setBoards] = useState<PinterestBoard[]>([])
-  const [selectedBoard, setSelectedBoard] = useState('')
-  const [pins, setPins] = useState<PinterestInspiration[]>(() => readSaved('lifesync-pinterest-inspirations', []))
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  useEffect(() => {
-    let active = true
-    async function load() {
-      try {
-        const response = await fetch('/api/pinterest/status', { credentials: 'include' })
-        if (!response.ok) throw new Error('Pinterest bridge is not running yet.')
-        const current = await response.json() as PinterestStatus
-        if (!active) return
-        setStatus(current)
-        if (current.connected) {
-          const boardResponse = await fetch('/api/pinterest/boards', { credentials: 'include' })
-          const data = await boardResponse.json() as { items?: PinterestBoard[]; error?: string }
-          if (!boardResponse.ok) throw new Error(data.error || 'Could not load boards.')
-          if (active) { const items = data.items || []; setBoards(items); setSelectedBoard(value => value || items[0]?.id || '') }
-        }
-      } catch (error) { if (active) setMessage(error instanceof Error ? error.message : 'Pinterest is not ready.') }
-    }
-    void load()
-    return () => { active = false }
-  }, [])
-  async function syncBoard() {
-    if (!selectedBoard) return
-    setBusy(true); setMessage('Syncing Pins from your board…')
-    try {
-      const response = await fetch(`/api/pinterest/boards/${encodeURIComponent(selectedBoard)}/pins`, { credentials: 'include' })
-      const data = await response.json() as { items?: PinterestPin[]; error?: string }
-      if (!response.ok) throw new Error(data.error || 'Pinterest sync failed.')
-      const board = boards.find(item => item.id === selectedBoard)
-      const found = (data.items || []).flatMap(pin => {
-        const image = pin.media?.images?.['1200x']?.url || pin.media?.images?.['600x']?.url || pin.media?.images?.['400x300']?.url
-        if (!image) return []
-        return [{ id: `pin-${pin.id}`, pinId: pin.id, title: pin.title?.trim() || pin.description?.trim().slice(0, 90) || 'Pinterest inspiration', image, sourceUrl: `https://www.pinterest.com/pin/${pin.id}/`, boardName: board?.name || 'Pinterest board', modules: [], syncedAt: Date.now() }]
-      })
-      setPins(current => {
-        const existing = new Map(current.map(pin => [pin.pinId, pin]))
-        for (const pin of found) if (!existing.has(pin.pinId)) existing.set(pin.pinId, pin)
-        const next = [...existing.values()]
-        localStorage.setItem('lifesync-pinterest-inspirations', JSON.stringify(next))
-        return next
-      })
-      const journalPages = readSaved<JournalPage[]>('lifesync-journal-pages', [])
-      const journalIds = new Set(journalPages.map(page => page.pinId).filter(Boolean))
-      for (const pin of found) if (!journalIds.has(pin.pinId)) journalPages.unshift({ id: pin.id, pinId: pin.pinId, name: pin.title, image: pin.image, sourceUrl: pin.sourceUrl, boardName: pin.boardName, addedAt: pin.syncedAt })
-      localStorage.setItem('lifesync-journal-pages', JSON.stringify(journalPages))
-      setMessage(found.length ? `${found.length} image Pins are ready. Assign each to any LifeSync module.` : 'No image Pins found on this board.')
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'Pinterest sync failed.') }
-    finally { setBusy(false) }
-  }
-  function toggleModule(pinId: string, module: string) {
-    setPins(current => {
-      const next = current.map(pin => pin.pinId === pinId ? { ...pin, modules: pin.modules.includes(module) ? pin.modules.filter(item => item !== module) : [...pin.modules, module] } : pin)
-      localStorage.setItem('lifesync-pinterest-inspirations', JSON.stringify(next))
-      return next
-    })
-  }
-  async function disconnect() {
-    await fetch('/api/pinterest/disconnect', { method: 'POST', credentials: 'include' })
-    setStatus(current => ({ ...current, connected: false })); setBoards([]); setMessage('Pinterest disconnected. Your imported inspiration cards stay on this device.')
-  }
-  return <section className="pinterest-hub"><div className="pinterest-hub-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> PINTEREST</span><h1>Pinterest inspiration hub<span className="title-period">.</span></h1><p>Import image Pins from a board and attach them to any module.</p></div><span className="pinterest-hub-mark">P</span></div><section className="panel pinterest-hub-connect"><div><span className="section-kicker">YOUR PINTEREST CONNECTION</span><h2>{status.connected ? 'Your boards are connected.' : 'Connect your Pinterest boards.'}</h2><p>{status.connected ? 'Choose a board and bring its image Pins into your shared inspiration library.' : 'Read-only access lets LifeSync see your boards and Pins, so you can assign inspiration across modules.'}</p></div>{status.connected ? <div className="pinterest-hub-controls"><label>Board<select value={selectedBoard} onChange={event => setSelectedBoard(event.target.value)}><option value="">Choose a board</option>{boards.map(board => <option key={board.id} value={board.id}>{board.name} · {board.pin_count ?? 0} Pins</option>)}</select></label><button className="primary-action" disabled={!selectedBoard || busy} onClick={() => void syncBoard()}>{busy ? 'Syncing…' : 'Sync this board'} <ArrowRight size={14} /></button><button className="pinterest-disconnect" onClick={() => void disconnect()}>Disconnect</button></div> : <div className="pinterest-hub-connect-action"><button className="primary-action" disabled={!status.configured} onClick={() => { window.location.href = '/auth/pinterest' }}>Connect Pinterest <ArrowRight size={14} /></button><small>{status.configured ? 'Pinterest will ask you to approve boards:read and pins:read.' : 'Add your Pinterest app ID and secret to the private .env file to enable sign-in.'}</small></div>}{message && <p className="pinterest-sync-message" role="status">{message}</p>}</section><div className="pinterest-library-heading"><div><span className="section-kicker">SHARED INSPIRATION LIBRARY</span><h2>{pins.length} saved {pins.length === 1 ? 'Pin' : 'Pins'}</h2><p>Assign a Pin to as many modules as you like.</p></div><button className="health-secondary" onClick={() => setActive('Journal & Growth')}>Open scrapbook <ArrowRight size={13} /></button></div>{pins.length ? <div className="pinterest-library-grid">{pins.map(pin => <article className="panel pinterest-library-card" key={pin.pinId}><a className="pinterest-library-image" href={pin.sourceUrl} target="_blank" rel="noreferrer"><img src={pin.image} alt={pin.title} loading="lazy" /><span>Open on Pinterest</span></a><div className="pinterest-library-copy"><strong>{pin.title}</strong><small>From {pin.boardName}</small><details><summary>{pin.modules.length ? `Used in ${pin.modules.length} ${pin.modules.length === 1 ? 'module' : 'modules'}` : 'Choose modules'}</summary><div className="pinterest-module-options">{inspirationModules.map(module => <label key={module}><input type="checkbox" checked={pin.modules.includes(module)} onChange={() => toggleModule(pin.pinId, module)} />{module}</label>)}</div></details></div><button className="pinterest-library-remove" aria-label={`Remove ${pin.title}`} onClick={() => { const next = pins.filter(item => item.pinId !== pin.pinId); setPins(next); localStorage.setItem('lifesync-pinterest-inspirations', JSON.stringify(next)) }}><Trash2 size={14} /></button></article>)}</div> : <div className="panel pinterest-library-empty"><span className="empty-icon-badge"><Images size={18} strokeWidth={1.75} /></span><h2>No Pins imported yet.</h2><p>Connect Pinterest and sync a board. Then assign Pins to Plans, Health, Money, Library, Vision Board, and more.</p></div>}</section>
-}
-
 function PinterestModuleStrip({ module, setActive }: { module: string; setActive: (page: string) => void }) {
   const [pins, setPins] = useState<PinterestInspiration[]>(() => readSaved('lifesync-pinterest-inspirations', []))
   useEffect(() => {
@@ -483,7 +409,32 @@ function PinterestModuleStrip({ module, setActive }: { module: string; setActive
   }, [module])
   const relevant = pins.filter(pin => pin.modules.includes(module)).slice(0, 4)
   if (!relevant.length) return <aside className="pinterest-module-empty"><Sparkles size={14} strokeWidth={1.75} /><span>Attach Pins to {module}.</span><button onClick={() => setActive('Pinterest Hub')}>Choose Pins from your Pinterest hub <ArrowRight size={13} /></button></aside>
-  return <aside className="pinterest-module-strip"><div className="pinterest-module-strip-head"><div><span className="section-kicker">FROM YOUR PINTEREST BOARD</span><h3>A little inspiration for {module}</h3></div><button onClick={() => setActive('Pinterest Hub')}>Manage Pins <ArrowRight size={13} /></button></div><div className="pinterest-module-strip-pins">{relevant.map(pin => <a key={pin.pinId} href={pin.sourceUrl} target="_blank" rel="noreferrer" title={pin.title}><img src={pin.image} alt="" loading="lazy" /><span>{pin.title}</span></a>)}</div></aside>
+  return (
+    <aside className="pinterest-module-strip">
+      <div className="pinterest-module-strip-head">
+        <div>
+          <span className="section-kicker">FROM YOUR PINTEREST BOARD</span>
+          <h3>A little inspiration for {module}</h3>
+        </div>
+        <button onClick={() => setActive('Pinterest Hub')}>Manage Pins <ArrowRight size={13} /></button>
+      </div>
+      <div className="pinterest-module-strip-pins">
+        {relevant.map(pin =>
+          pin.sourceUrl ? (
+            <a key={pin.pinId} href={pin.sourceUrl} target="_blank" rel="noreferrer" title={pin.title}>
+              <img src={pin.image} alt="" loading="lazy" />
+              <span>{pin.title}</span>
+            </a>
+          ) : (
+            <a key={pin.pinId} href="#pinterest" onClick={event => { event.preventDefault(); setActive('Pinterest Hub') }} title={pin.title}>
+              <img src={pin.image} alt="" loading="lazy" />
+              <span>{pin.title}</span>
+            </a>
+          ),
+        )}
+      </div>
+    </aside>
+  )
 }
 
 function App() {
