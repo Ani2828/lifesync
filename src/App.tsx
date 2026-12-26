@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BellRing, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown,
-  Circle, Clock3, Compass, Droplets, Flame, Flower2, Heart, Home, Layers, Leaf, Menu, Plus, RefreshCw,
+  Circle, Clock3, Droplets, Flame, Flower2, Heart, Home, Layers, Leaf, Menu, Plus, RefreshCw,
   Search, Sparkles, Sprout, Sun, Target, Trash2, Users, Wallet, X, Images,
   Pencil, ChartNoAxesCombined, Activity, Moon, Footprints, ImageUp,
 } from 'lucide-react'
@@ -24,6 +24,7 @@ import AnalyticsPage from './pages/AnalyticsPage'
 import WorldsPage from './pages/WorldsPage'
 import CalendarRemindersPage from './pages/CalendarRemindersPage'
 import PinterestHubPage, { type PinterestInspiration } from './pages/PinterestHubPage'
+import VisionBoardPage from './pages/VisionBoardPage'
 import { useReminderAlerts } from './hooks/useReminderAlerts'
 import { PAGE_ROUTES, ROUTE_TO_PAGE, getToday, nextId, readSaved, saveLocal, toDateKey } from './utils/storage'
 import type {
@@ -38,7 +39,6 @@ import type {
   ReadingBook,
   Task,
   ThemePresetId,
-  VisionCard,
   WellnessLog,
   WorldThemeId,
 } from './types'
@@ -282,35 +282,6 @@ const moods: Mood[] = [
   { icon: 'low', label: 'Low' }, { icon: 'off', label: 'A little off' },
   { icon: 'okay', label: 'Okay' }, { icon: 'good', label: 'Good' }, { icon: 'great', label: 'Great' },
 ]
-const starterVision: VisionCard[] = [
-  { id: 1, title: 'A slower morning', area: 'Wellbeing', note: 'Begin the day with sunlight, a warm drink, and a little quiet.', symbol: 'sun' },
-  { id: 2, title: 'Make something meaningful', area: 'Creative life', note: 'Keep learning, stay curious, and make work I’m proud of.', symbol: 'target' },
-  { id: 3, title: 'See more of the world', area: 'Adventure', note: 'Collect small adventures and memories with my favorite people.', symbol: 'compass' },
-]
-
-function VisionBoardPage() {
-  const [cards, setCards] = useState<VisionCard[]>(() => readSaved('lifesync-vision-board', starterVision))
-  const [adding, setAdding] = useState(false)
-  const [title, setTitle] = useState('')
-  const [area, setArea] = useState('Personal growth')
-  const [note, setNote] = useState('')
-  const [symbol, setSymbol] = useState('target')
-  useEffect(() => localStorage.setItem('lifesync-vision-board', JSON.stringify(cards)), [cards])
-  function saveVision(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!title.trim()) return
-    setCards(current => [...current, { id: Date.now(), title: title.trim(), area, note: note.trim(), symbol }])
-    setTitle(''); setNote(''); setAdding(false)
-  }
-  return <section className="vision-page">
-    <div className="vision-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> VISION BOARD</span><h1>Vision board<span className="title-period">.</span></h1><p>Pin long-term goals and personal direction.</p></div><span className="vision-hero-art" aria-hidden="true"><Compass size={26} strokeWidth={1.6} /></span></div>
-    <div className="vision-toolbar"><div><span className="section-kicker">YOUR VISION BOARD</span><p>{cards.length} little reminders of where you’re heading</p></div><button className="primary-action" onClick={() => setAdding(value => !value)}><Plus size={15} /> Add a vision</button></div>
-    {adding && <form className="vision-form panel" onSubmit={saveVision}><div className="vision-form-title"><div><span className="section-kicker">ADD SOMETHING TO LOOK FORWARD TO</span><h3>A vision for your life</h3></div><button type="button" aria-label="Close form" onClick={() => setAdding(false)}><X size={17} /></button></div><div className="vision-form-fields"><label>Title<input value={title} onChange={event => setTitle(event.target.value)} placeholder="What do you hope for?" required maxLength={60} /></label><label>Life area<select value={area} onChange={event => setArea(event.target.value)}><option>Personal growth</option><option>Wellbeing</option><option>Creative life</option><option>Adventure</option><option>Relationships</option><option>Work & purpose</option><option>Home</option></select></label><label className="vision-note-field">A few words<textarea value={note} onChange={event => setNote(event.target.value)} placeholder="How would this feel? What makes it matter?" rows={2} maxLength={180} /></label><label>Choose a little symbol<select value={symbol} onChange={event => setSymbol(event.target.value)}>{iconChoices.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></label></div><div className="vision-form-actions"><button type="button" className="cancel-button" onClick={() => setAdding(false)}>Cancel</button><button type="submit" className="save-button">Keep this vision <ArrowRight size={14} /></button></div></form>}
-    <div className="vision-grid">{cards.map((card, index) => <article className={`vision-card vision-tone-${index % 4}`} key={card.id}><div className="vision-card-top"><span className="vision-symbol"><IconToken value={card.symbol} size={18} /></span><button onClick={() => setCards(current => current.filter(item => item.id !== card.id))} aria-label={`Remove ${card.title}`}><Trash2 size={14} /></button></div><span className="vision-area">{card.area}</span><h2>{card.title}</h2>{card.note && <p>{card.note}</p>}<div className="vision-card-footer"><span>PINNED</span><Compass size={13} strokeWidth={1.75} /></div></article>)}<button className="vision-add-card" onClick={() => setAdding(true)}><span><Plus size={18} strokeWidth={2} /></span><strong>Add a new vision</strong><small>Give a little space to what matters.</small></button></div>
-    <div className="vision-footer"><Sparkles size={15} /><span>Dreams don’t need a deadline. Let this be a reminder, not another to-do list.</span></div>
-  </section>
-}
-
 function HealthPage({ water, setWater, sleep, setSleep, movement, wellnessLogs, addMovement, mood, setActive }: {
   water: number; setWater: (update: (current: number) => number) => void
   sleep: number; setSleep: (value: number) => void; movement: number; wellnessLogs: WellnessLog[]
@@ -404,6 +375,7 @@ function GrowthPage({ mood, setActive }: { mood: string; setActive: (page: strin
 
 function PinterestModuleStrip({ module, setActive }: { module: string; setActive: (page: string) => void }) {
   const [pins, setPins] = useState<PinterestInspiration[]>(() => readSaved('lifesync-pinterest-inspirations', []))
+  const [broken, setBroken] = useState<Record<string, boolean>>({})
   useEffect(() => {
     queueMicrotask(() => setPins(readSaved('lifesync-pinterest-inspirations', [])))
   }, [module])
@@ -419,19 +391,36 @@ function PinterestModuleStrip({ module, setActive }: { module: string; setActive
         <button onClick={() => setActive('Pinterest Hub')}>Manage Pins <ArrowRight size={13} /></button>
       </div>
       <div className="pinterest-module-strip-pins">
-        {relevant.map(pin =>
-          pin.sourceUrl ? (
-            <a key={pin.pinId} href={pin.sourceUrl} target="_blank" rel="noreferrer" title={pin.title}>
-              <img src={pin.image} alt="" loading="lazy" />
+        {relevant.map(pin => {
+          const inner = (
+            <>
+              {broken[pin.pinId] ? (
+                <div className="pin-strip-broken">
+                  <Images size={15} strokeWidth={1.6} />
+                  <small>Unavailable</small>
+                </div>
+              ) : (
+                <img
+                  src={pin.image}
+                  alt={pin.title}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  onError={() => setBroken(prev => ({ ...prev, [pin.pinId]: true }))}
+                />
+              )}
               <span>{pin.title}</span>
+            </>
+          )
+          return pin.sourceUrl ? (
+            <a key={pin.pinId} href={pin.sourceUrl} target="_blank" rel="noreferrer" title={pin.title}>
+              {inner}
             </a>
           ) : (
             <a key={pin.pinId} href="#pinterest" onClick={event => { event.preventDefault(); setActive('Pinterest Hub') }} title={pin.title}>
-              <img src={pin.image} alt="" loading="lazy" />
-              <span>{pin.title}</span>
+              {inner}
             </a>
-          ),
-        )}
+          )
+        })}
       </div>
     </aside>
   )

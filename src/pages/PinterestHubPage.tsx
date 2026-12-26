@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ExternalLink, ImagePlus, Images, Link2, Plus, Trash2, Upload } from 'lucide-react'
+import { ArrowRight, ExternalLink, ImagePlus, Images, Link2, Plus, RefreshCw, Trash2, Upload } from 'lucide-react'
 import { readSaved, saveLocal } from '../utils/storage'
+import { INSPIRATION_MODULES, compressImageFile, getImageUrlIssue, isValidHttpUrl } from '../utils/imageUtils'
 import type { JournalPage } from '../types'
 
 type PinterestStatus = { configured: boolean; connected: boolean }
@@ -20,56 +21,6 @@ export type PinterestInspiration = {
   boardName: string
   modules: string[]
   syncedAt: number
-}
-
-export const INSPIRATION_MODULES = [
-  'Today',
-  'Plans',
-  'Health',
-  'Money',
-  'Family & Friends',
-  'Library',
-  'Journal & Growth',
-  'Vision Board',
-  'Calendar & Reminders',
-  'Analytics',
-]
-
-const isValidHttpUrl = (value: string) => {
-  try {
-    const parsed = new URL(value)
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
-  } catch {
-    return false
-  }
-}
-
-/** Resizes & compresses uploaded images client-side so they stay fast in localStorage and Supabase sync. */
-function compressImageFile(file: File, maxWidth = 880, quality = 0.78): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error('Could not read that image file.'))
-    reader.onload = () => {
-      const src = typeof reader.result === 'string' ? reader.result : ''
-      if (!src) { reject(new Error('Could not read that image file.')); return }
-      const img = new Image()
-      img.onerror = () => reject(new Error('That file could not be loaded as an image.'))
-      img.onload = () => {
-        const scale = Math.min(1, maxWidth / Math.max(1, img.width))
-        const width = Math.max(1, Math.round(img.width * scale))
-        const height = Math.max(1, Math.round(img.height * scale))
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext('2d')
-        if (!ctx) { resolve(src); return }
-        ctx.drawImage(img, 0, 0, width, height)
-        resolve(canvas.toDataURL('image/jpeg', quality))
-      }
-      img.src = src
-    }
-    reader.readAsDataURL(file)
-  })
 }
 
 export default function PinterestHubPage({ setActive }: { setActive: (page: string) => void }) {
@@ -92,7 +43,10 @@ export default function PinterestHubPage({ setActive }: { setActive: (page: stri
   const [uploadedDataUrl, setUploadedDataUrl] = useState('')
   const [filterModule, setFilterModule] = useState<string>('All')
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({})
+  const [urlPreviewStatus, setUrlPreviewStatus] = useState<'idle' | 'loaded' | 'error'>('idle')
+  const [replacingPinId, setReplacingPinId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const replaceFileInputRef = useRef<HTMLInputElement>(null)
 
   const notify = (text: string, tone: 'info' | 'success' | 'error' = 'info') => {
     setMessage(text)
@@ -237,6 +191,32 @@ export default function PinterestHubPage({ setActive }: { setActive: (page: stri
     )
   }
 
+  const urlIssue = addMode === 'url' ? getImageUrlIssue(pinImageUrl) : null
+
+  async function replacePinWithFile(pinId: string, file?: File) {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      notify('Please choose an image file (JPG, PNG, or WebP).', 'error')
+      return
+    }
+    try {
+      const compressed = await compressImageFile(file)
+      const next = pins.map(pin => (pin.pinId === pinId ? { ...pin, image: compressed } : pin))
+      if (persistPins(next)) {
+        setBrokenImages(prev => {
+          const copy = { ...prev }
+          delete copy[pinId]
+          return copy
+        })
+        notify('Pin image updated.', 'success')
+      }
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Could not load that image.', 'error')
+    } finally {
+      setReplacingPinId(null)
+    }
+  }
+
   function saveManualPin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const cleanTitle = pinTitle.trim() || 'Saved inspiration'
@@ -245,9 +225,16 @@ export default function PinterestHubPage({ setActive }: { setActive: (page: stri
       notify(addMode === 'upload' ? 'Choose an image file first.' : 'Paste an image URL (e.g. https://i.pinimg.com/...).', 'error')
       return
     }
-    if (addMode === 'url' && !isValidHttpUrl(image)) {
-      notify('Enter a valid image URL starting with https:// (right-click a Pin image → Copy image address).', 'error')
-      return
+    if (addMode === 'url') {
+      const issue = getImageUrlIssue(image)
+      if (issue) {
+        notify(issue, 'error')
+        return
+      }
+      if (urlPreviewStatus === 'error') {
+        notify('That image URL could not load. Copy the direct image address or switch to Upload.', 'error')
+        return
+      }
     }
     const cleanSource = pinSourceUrl.trim()
     if (cleanSource && !isValidHttpUrl(cleanSource)) {
@@ -273,6 +260,7 @@ export default function PinterestHubPage({ setActive }: { setActive: (page: stri
       setPinSourceUrl('')
       setPinBoard('')
       setUploadedDataUrl('')
+      setUrlPreviewStatus('idle')
       notify(`Saved “${newPin.title}” to your inspiration library.`, 'success')
     }
   }
@@ -376,17 +364,53 @@ export default function PinterestHubPage({ setActive }: { setActive: (page: stri
             </label>
 
             {addMode === 'url' ? (
-              <label className="pin-span-full">
-                Image URL
-                <input
-                  type="url"
-                  value={pinImageUrl}
-                  onChange={event => setPinImageUrl(event.target.value)}
-                  placeholder="https://i.pinimg.com/..."
-                  required
-                />
-                <small>On Pinterest, right-click the image → Copy image address.</small>
-              </label>
+              <div className="pin-span-full pin-url-field">
+                <label>
+                  Image URL
+                  <input
+                    type="url"
+                    value={pinImageUrl}
+                    onChange={event => {
+                      setPinImageUrl(event.target.value)
+                      setUrlPreviewStatus('idle')
+                    }}
+                    placeholder="https://i.pinimg.com/..."
+                    required
+                  />
+                  <small>On Pinterest, right-click the photo → Copy image address (not the page link from the address bar).</small>
+                </label>
+
+                {urlIssue && (
+                  <div className="pin-url-warning" role="alert">
+                    <span>{urlIssue}</span>
+                    <button type="button" onClick={() => setAddMode('upload')}>
+                      Switch to Upload
+                    </button>
+                  </div>
+                )}
+
+                {!urlIssue && pinImageUrl.trim() && isValidHttpUrl(pinImageUrl.trim()) && (
+                  <div className="pin-url-preview-box">
+                    {urlPreviewStatus === 'error' ? (
+                      <div className="pin-url-warning" role="alert">
+                        <span>Preview failed — this site may block direct links. Save the image and use Upload instead.</span>
+                        <button type="button" onClick={() => setAddMode('upload')}>
+                          Switch to Upload
+                        </button>
+                      </div>
+                    ) : (
+                      <img
+                        src={pinImageUrl.trim()}
+                        alt="Pin preview"
+                        referrerPolicy="no-referrer"
+                        className="pin-url-preview-img"
+                        onLoad={() => setUrlPreviewStatus('loaded')}
+                        onError={() => setUrlPreviewStatus('error')}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="pin-span-full">
                 <input
@@ -553,6 +577,18 @@ export default function PinterestHubPage({ setActive }: { setActive: (page: stri
         </div>
       )}
 
+      <input
+        ref={replaceFileInputRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={event => {
+          const targetId = replacingPinId
+          if (targetId) void replacePinWithFile(targetId, event.target.files?.[0])
+          event.currentTarget.value = ''
+        }}
+      />
+
       {visiblePins.length ? (
         <div className="pinterest-library-grid">
           {visiblePins.map(pin => (
@@ -562,12 +598,24 @@ export default function PinterestHubPage({ setActive }: { setActive: (page: stri
                   <div className="pin-broken-img">
                     <Images size={20} strokeWidth={1.6} />
                     <span>Image unavailable</span>
+                    <small>That link wasn’t a direct image or blocked loading.</small>
+                    <button
+                      type="button"
+                      className="pin-replace-btn"
+                      onClick={() => {
+                        setReplacingPinId(pin.pinId)
+                        replaceFileInputRef.current?.click()
+                      }}
+                    >
+                      <RefreshCw size={11} /> Upload photo instead
+                    </button>
                   </div>
                 ) : (
                   <img
                     src={pin.image}
                     alt={pin.title}
                     loading="lazy"
+                    referrerPolicy="no-referrer"
                     onError={() => setBrokenImages(prev => ({ ...prev, [pin.pinId]: true }))}
                   />
                 )}

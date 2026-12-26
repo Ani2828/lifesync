@@ -1022,8 +1022,97 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  padding: 12px;
+  text-align: center;
   color: var(--muted);
   font-size: 11px;
+}
+
+.pin-broken-img small {
+  max-width: 190px;
+  color: var(--subtle);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.pin-replace-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pin-replace-btn:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.pin-url-field {
+  display: grid;
+  gap: 8px;
+}
+
+.pin-url-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--yellow-border);
+  background: var(--yellow-soft);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.pin-url-warning button {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pin-url-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pin-url-preview-img {
+  width: 140px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.pin-strip-broken {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--muted);
+  background: var(--surface-alt);
+  font-size: 9px;
 }
 
 @media (max-width: 640px) {
