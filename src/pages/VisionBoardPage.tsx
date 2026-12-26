@@ -5,6 +5,7 @@ import {
   AlignRight,
   ArrowDown,
   ArrowUp,
+  Check,
   Copy,
   Download,
   Eye,
@@ -21,6 +22,7 @@ import {
   Plus,
   Redo2,
   RotateCw,
+  Save,
   Shapes,
   Sparkles,
   Trash2,
@@ -32,6 +34,7 @@ import {
 } from 'lucide-react'
 import { readSaved, saveLocal } from '../utils/storage'
 import { compressImageFile, getImageUrlIssue, isValidHttpUrl } from '../utils/imageUtils'
+import { hasSyncConsent, readSession } from '../lib/supabase'
 import type { VisionCard } from '../types'
 import type { PinterestInspiration } from './PinterestHubPage'
 import { VisionStickerSvg } from '../components/vision/VisionStickers'
@@ -118,6 +121,8 @@ export default function VisionBoardPage() {
   const [showGrid, setShowGrid] = useState(false)
   const [snapGrid, setSnapGrid] = useState(true)
   const [saveState, setSaveState] = useState<'saved' | 'full'>('saved')
+  const [lastSavedAt, setLastSavedAt] = useState<number>(() => Date.now())
+  const [justSaved, setJustSaved] = useState(false)
   const [toast, setToast] = useState('')
   const [exporting, setExporting] = useState(false)
   const [photoUrl, setPhotoUrl] = useState('')
@@ -132,6 +137,7 @@ export default function VisionBoardPage() {
   const photoInputRef = useRef<HTMLInputElement>(null)
   const bgInputRef = useRef<HTMLInputElement>(null)
   const toastTimerRef = useRef<number | null>(null)
+  const savedFlashRef = useRef<number | null>(null)
 
   const savedPins = useMemo<PinterestInspiration[]>(
     () => readSaved('lifesync-pinterest-inspirations', []),
@@ -160,8 +166,42 @@ export default function VisionBoardPage() {
   // Persist to lifesync-vision-board (preserves existing key for Supabase sync!)
   useEffect(() => {
     const ok = saveLocal('lifesync-vision-board', doc)
-    queueMicrotask(() => setSaveState(ok ? 'saved' : 'full'))
+    queueMicrotask(() => {
+      setSaveState(ok ? 'saved' : 'full')
+      if (ok) setLastSavedAt(Date.now())
+    })
   }, [doc])
+
+  const handleManualSave = useCallback(() => {
+    const now = Date.now()
+    const nextDoc: VisionStudioDoc = {
+      ...doc,
+      boards: doc.boards.map(item =>
+        item.id === doc.activeBoardId ? { ...item, updatedAt: now } : item,
+      ),
+    }
+    const ok = saveLocal('lifesync-vision-board', nextDoc)
+    if (!ok) {
+      setSaveState('full')
+      showToast('Storage is full — remove or shrink an older photo before saving.')
+      return
+    }
+    setDoc(nextDoc)
+    setSaveState('saved')
+    setLastSavedAt(now)
+    setJustSaved(true)
+    if (savedFlashRef.current) window.clearTimeout(savedFlashRef.current)
+    savedFlashRef.current = window.setTimeout(() => setJustSaved(false), 2000)
+
+    const session = readSession()
+    if (session && hasSyncConsent(session.user.id)) {
+      showToast('Vision Board saved & syncing to your account!')
+    } else if (session) {
+      showToast('Saved on this device — enable cloud sync in Account to back up.')
+    } else {
+      showToast('Vision Board saved on this device!')
+    }
+  }, [doc, showToast])
 
   // Compute responsive fit scale inside the stage
   useEffect(() => {
@@ -296,6 +336,11 @@ export default function VisionBoardPage() {
         target?.tagName === 'TEXTAREA' ||
         target?.tagName === 'SELECT' ||
         target?.isContentEditable
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        handleManualSave()
+        return
+      }
       if (event.key === 'Escape') {
         setEditingId(null)
         setSelectedId(null)
@@ -326,7 +371,7 @@ export default function VisionBoardPage() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [deleteElement, redo, selectedEl, undo, updateElement])
+  }, [deleteElement, handleManualSave, redo, selectedEl, undo, updateElement])
 
   // Pointer drag / resize / rotate handlers
   useEffect(() => {
@@ -730,6 +775,23 @@ export default function VisionBoardPage() {
     showToast(`Created “${newBoard.name}”`)
   }
 
+  function duplicateCurrentBoard() {
+    const copy: VisionBoard = {
+      ...board,
+      id: makeElementId('board'),
+      name: `${board.name} (Copy)`.slice(0, 48),
+      elements: board.elements.map(el => ({ ...el, id: makeElementId(el.kind) })),
+      updatedAt: Date.now(),
+    }
+    commitDoc(prev => ({
+      ...prev,
+      activeBoardId: copy.id,
+      boards: [...prev.boards, copy],
+    }))
+    setSelectedId(null)
+    showToast(`Saved copy “${copy.name}”`)
+  }
+
   function deleteCurrentBoard() {
     if (doc.boards.length <= 1) {
       updateActiveBoard(b => ({ ...b, elements: [] }))
@@ -813,7 +875,9 @@ export default function VisionBoardPage() {
             </button>
           </div>
           <span className={`vs-save-pill ${saveState === 'full' ? 'is-warn' : ''}`}>
-            {saveState === 'saved' ? 'Saved' : 'Storage full'}
+            {saveState === 'saved'
+              ? `Saved · ${new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+              : 'Storage full'}
           </span>
         </div>
 
@@ -876,6 +940,15 @@ export default function VisionBoardPage() {
             onClick={() => setInspectorOpen(v => !v)}
           >
             {inspectorOpen ? 'Hide style' : 'Edit style'}
+          </button>
+          <button
+            type="button"
+            className={`vs-save-btn ${justSaved ? 'is-saved' : ''}`}
+            onClick={handleManualSave}
+            title="Save Vision Board (Ctrl+S)"
+          >
+            {justSaved ? <Check size={14} /> : <Save size={14} />}
+            <span>{justSaved ? 'Saved' : 'Save'}</span>
           </button>
           <button
             type="button"
@@ -1870,6 +1943,9 @@ export default function VisionBoardPage() {
                 <p className="vs-hint">
                   {board.elements.length} {board.elements.length === 1 ? 'item' : 'items'} on this board. Click any item to edit fonts, colors, frames, and layers.
                 </p>
+                <button type="button" className="vs-block-btn" onClick={duplicateCurrentBoard}>
+                  <Copy size={13} /> Save as a copy
+                </button>
                 <button type="button" className="vs-danger-btn" onClick={deleteCurrentBoard}>
                   <Trash2 size={13} />
                   {doc.boards.length > 1 ? 'Delete this board' : 'Clear canvas'}
