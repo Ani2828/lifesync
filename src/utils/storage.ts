@@ -41,6 +41,7 @@ export const PAGE_ROUTES: Record<string, string> = {
   'Vision Board': '/vision',
   'XP Worlds': '/worlds',
   Analytics: '/analytics',
+  Settings: '/settings',
 }
 
 export const ROUTE_TO_PAGE: Record<string, string> = Object.fromEntries(

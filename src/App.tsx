@@ -3,7 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BellRing, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown,
   Circle, Clock3, Download, Droplets, Flame, Flower2, Heart, Home, Layers, Leaf, Menu, Plus, RefreshCw,
-  Search, Sparkles, Sprout, Sun, Target, Trash2, Users, Wallet, X, Images,
+  Search, SlidersHorizontal, Sparkles, Sprout, Sun, Target, Trash2, Users, Wallet, X, Images,
   Pencil, ChartNoAxesCombined, Activity, Moon, Footprints, ImageUp,
 } from 'lucide-react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -25,8 +25,10 @@ import CalendarRemindersPage from './pages/CalendarRemindersPage'
 import PinterestHubPage, { type PinterestInspiration } from './pages/PinterestHubPage'
 import VisionBoardPage from './pages/VisionBoardPage'
 import JournalGrowthPage from './pages/JournalGrowthPage'
+import SettingsPage from './pages/SettingsPage'
 import { useReminderAlerts } from './hooks/useReminderAlerts'
 import { usePwaInstall } from './hooks/usePwaInstall'
+import { THEME_PRESETS, clampTextSize, isThemePresetId } from './utils/themes'
 import { PAGE_ROUTES, ROUTE_TO_PAGE, getToday, nextId, readSaved, saveLocal, toDateKey } from './utils/storage'
 import type {
   BookVerseBook,
@@ -265,6 +267,7 @@ const navigation = [
   { name: 'Calendar & Reminders', icon: BellRing }, { name: 'Journal & Growth', icon: Sprout }, { name: 'Vision Board', icon: Images },
   { name: 'XP Worlds', icon: Layers },
   { name: 'Analytics', icon: ChartNoAxesCombined },
+  { name: 'Settings', icon: SlidersHorizontal },
 ]
 const initialTasks: Task[] = [
   { id: 1, title: 'Review the week and set intentions', time: '09:00', date: getToday(), priority: 'High', done: false },
@@ -486,7 +489,7 @@ function App() {
   const [preset, setPreset] = useState<ThemePresetId>(() => {
     try {
       const saved = localStorage.getItem('ls-theme-preset')
-      return saved === 'espresso' || saved === 'linen' || saved === 'cherry' || saved === 'crimson' ? saved : 'crimson'
+      return isThemePresetId(saved) ? saved : 'crimson'
     } catch {
       return 'crimson'
     }
@@ -495,6 +498,33 @@ function App() {
     document.documentElement.dataset.preset = preset
     try { localStorage.setItem('ls-theme-preset', preset) } catch { /* ignore storage errors */ }
   }, [preset])
+
+  const [textSize, setTextSize] = useState<number>(() => {
+    try {
+      return clampTextSize(localStorage.getItem('ls-text-size') ?? 100)
+    } catch {
+      return 100
+    }
+  })
+  useEffect(() => {
+    const clean = clampTextSize(textSize)
+    document.documentElement.style.setProperty('--ls-text-scale', String(clean / 100))
+    document.documentElement.dataset.textScaled = clean === 100 ? 'false' : 'true'
+    try { localStorage.setItem('ls-text-size', String(clean)) } catch { /* ignore storage errors */ }
+  }, [textSize])
+
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ls-reduced-motion') === 'true'
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    if (reducedMotion) document.documentElement.dataset.motion = 'reduced'
+    else delete document.documentElement.dataset.motion
+    try { localStorage.setItem('ls-reduced-motion', String(reducedMotion)) } catch { /* ignore storage errors */ }
+  }, [reducedMotion])
 
   useEffect(() => {
     if (!saveLocal('lifesync-tasks', tasks)) queueMicrotask(() => setStorageWarning('Your browser storage is full — recent task changes may not be saved.'))
@@ -696,7 +726,7 @@ function App() {
     </aside>
 
     <main id="main-content" className="main-content" tabIndex={-1}>
-      <header className="topbar"><button type="button" className="menu-button" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><div className="breadcrumb">My space <span>/</span> <strong>{active}</strong></div><div className="top-actions"><div className="preset-picker" role="group" aria-label="Color theme">{([{ id: 'crimson', label: 'Crimson Noir', swatch: '#b8292f' }, { id: 'espresso', label: 'Espresso Cream', swatch: '#a8543d' }, { id: 'linen', label: 'Olive & Linen', swatch: '#526344' }, { id: 'cherry', label: 'Dusty Cherry', swatch: '#8e4252' }] as const).map(item => <button key={item.id} type="button" className={`preset-swatch ${preset === item.id ? 'is-active' : ''}`} style={{ background: item.swatch }} title={item.label} aria-label={`${item.label} theme`} aria-pressed={preset === item.id} onClick={() => setPreset(item.id)} />)}</div><button type="button" className="theme-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}<span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span></button><button type="button" className="icon-button" aria-label="Search (Ctrl+K)" onClick={() => { setNotifOpen(false); setSearchOpen(true) }}><Search size={18} /></button><div className="notif-wrap"><button type="button" className="icon-button notification-button" aria-label={`Notifications (${notifCount} pending today)`} aria-expanded={notifOpen} onClick={() => { setSearchOpen(false); setNotifOpen(open => !open) }}><Bell size={18} />{notifCount > 0 && <i />}</button>{notifOpen && <div className="notif-popover" role="region" aria-label="Today's notifications"><div className="notif-head"><strong>Today ({notifCount})</strong><button type="button" aria-label="Close notifications" onClick={() => setNotifOpen(false)}><X size={14} /></button></div>{notifCount === 0 ? <p className="notif-empty">All caught up for today.</p> : <div className="notif-list">{pendingTasksToday.slice(0, 4).map(task => <button key={`nt-${task.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Today') }}><span>{task.title}</span><small>{task.time} · Task</small></button>)}{pendingRemindersToday.slice(0, 4).map(rem => <button key={`nr-${rem.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Calendar & Reminders') }}><span>{rem.title}</span><small>{rem.time} · Reminder</small></button>)}</div>}</div>}</div><button type="button" className="top-avatar" onClick={() => setActive('Family & Friends')} title={accountName} aria-label={accountSession ? `Account: ${accountName}` : 'Sign in'} style={{ border: 0, cursor: 'pointer' }}>{accountInitial}</button></div></header>
+      <header className="topbar"><button type="button" className="menu-button" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><div className="breadcrumb">My space <span>/</span> <strong>{active}</strong></div><div className="top-actions"><div className="preset-picker" role="group" aria-label="Quick color themes">{THEME_PRESETS.filter((item, idx) => idx < 5 || item.id === preset).map(item => <button key={item.id} type="button" className={`preset-swatch ${preset === item.id ? 'is-active' : ''}`} style={{ background: item.swatch }} title={`${item.name} · ${item.audience}`} aria-label={`${item.name} theme`} aria-pressed={preset === item.id} onClick={() => setPreset(item.id)} />)}<button type="button" className="preset-more-btn" title="All 9 themes & text size" aria-label="All themes and text size settings" onClick={() => setActive('Settings')}><SlidersHorizontal size={12} strokeWidth={2.2} /></button></div><button type="button" className="theme-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}<span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span></button><button type="button" className="icon-button" aria-label="Search (Ctrl+K)" onClick={() => { setNotifOpen(false); setSearchOpen(true) }}><Search size={18} /></button><div className="notif-wrap"><button type="button" className="icon-button notification-button" aria-label={`Notifications (${notifCount} pending today)`} aria-expanded={notifOpen} onClick={() => { setSearchOpen(false); setNotifOpen(open => !open) }}><Bell size={18} />{notifCount > 0 && <i />}</button>{notifOpen && <div className="notif-popover" role="region" aria-label="Today's notifications"><div className="notif-head"><strong>Today ({notifCount})</strong><button type="button" aria-label="Close notifications" onClick={() => setNotifOpen(false)}><X size={14} /></button></div>{notifCount === 0 ? <p className="notif-empty">All caught up for today.</p> : <div className="notif-list">{pendingTasksToday.slice(0, 4).map(task => <button key={`nt-${task.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Today') }}><span>{task.title}</span><small>{task.time} · Task</small></button>)}{pendingRemindersToday.slice(0, 4).map(rem => <button key={`nr-${rem.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Calendar & Reminders') }}><span>{rem.title}</span><small>{rem.time} · Reminder</small></button>)}</div>}</div>}</div><button type="button" className="top-avatar" onClick={() => setActive('Family & Friends')} title={accountName} aria-label={accountSession ? `Account: ${accountName}` : 'Sign in'} style={{ border: 0, cursor: 'pointer' }}>{accountInitial}</button></div></header>
       <OfflineBanner />
       <XpCard tasks={tasks} habits={habits} onXpChange={setTotalXp} />
       <div className="dashboard">
@@ -771,6 +801,24 @@ function App() {
           <Route path="/pinterest" element={<PinterestHubPage setActive={setActive} />} />
           <Route path="/worlds" element={<WorldsPage worldTheme={worldTheme} onSelectWorld={setWorldTheme} totalXp={totalXp} habitsDone={doneHabits} habitsTotal={habits.length} />} />
           <Route path="/analytics" element={<AnalyticsPage tasks={tasks} habits={habits} movement={todayWellness.movement} entries={readSaved('lifesync-money-entries', [])} books={readSaved('lifesync-library-books', [])} moodHistory={moodHistory} todayKey={today} todayMood={mood} />} />
+          <Route
+            path="/settings"
+            element={
+              <SettingsPage
+                theme={theme}
+                setTheme={setTheme}
+                preset={preset}
+                setPreset={setPreset}
+                textSize={textSize}
+                setTextSize={setTextSize}
+                reducedMotion={reducedMotion}
+                setReducedMotion={setReducedMotion}
+                worldTheme={worldTheme}
+                setWorldTheme={setWorldTheme}
+                setActive={setActive}
+              />
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         {active !== 'Pinterest Hub' && <PinterestModuleStrip module={active} setActive={setActive} />}<footer>LifeSync — Personal dashboard</footer>

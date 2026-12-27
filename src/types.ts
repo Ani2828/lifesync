@@ -105,4 +105,13 @@ export type GoalPlan = { id: number; title: string; area: string; targetDate: st
 export type VisionCard = { id: number; title: string; area: string; note: string; symbol: string }
 
 export type WorldThemeId = 'lotus' | 'anime' | 'garage'
-export type ThemePresetId = 'crimson' | 'espresso' | 'linen' | 'cherry'
+export type ThemePresetId =
+  | 'crimson'
+  | 'espresso'
+  | 'linen'
+  | 'cherry'
+  | 'funk'
+  | 'pastel'
+  | 'arcade'
+  | 'minimal'
+  | 'classic'
