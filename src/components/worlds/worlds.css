@@ -399,44 +399,411 @@
   }
 }
 
-/* Gentle SVG motion for Anime World & Car Garage */
-.anime-scarf {
-  transform-origin: 184px 104px;
-  animation: ls-scarf 2.8s ease-in-out infinite;
+/* Car Garage Showroom Controls & Build Progress */
+.cg-stage-grid {
+  align-items: start;
 }
 
-.anime-petal {
-  animation: ls-petal-drift 5.2s ease-in-out infinite;
+.cg-canvas-frame {
+  background: #0e0f12;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
 }
 
-.anime-petal.p2 { animation-delay: 1.4s; }
-.anime-petal.p3 { animation-delay: 2.7s; }
+.cg-controls-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #141519;
+  color: #cbc6be;
+}
 
+.cg-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f1ec;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.cg-ctrl-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.cg-ctrl-btn.is-on {
+  border-color: #e6b84c;
+  background: rgba(230, 184, 76, 0.18);
+  color: #f7dfa0;
+}
+
+.cg-ctrl-btn:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.cg-ctrl-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: #e6c56e;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.cg-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.cg-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cg-checklist {
+  max-height: 224px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.world-step.is-building {
+  border-color: var(--red-border);
+  background: var(--red-soft);
+  color: var(--ink);
+}
+
+.world-step.is-building .world-step-dot {
+  background: var(--yellow);
+  animation: cg-pulse-dot 1.4s ease-in-out infinite;
+}
+
+.cg-step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cg-step-copy strong {
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+.cg-step-sub {
+  margin-left: 0 !important;
+  font-size: 10px !important;
+  color: var(--muted) !important;
+  font-weight: 500;
+}
+
+.cg-step-xp {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.garage-bay-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cg-showroom-grid {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+}
+
+.cg-showroom-card {
+  background: linear-gradient(160deg, #1b1d23, #111216);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.cg-showroom-card strong {
+  color: #f4f1ec;
+  font-size: 12px;
+}
+
+.cg-showroom-card small {
+  color: #aba49b;
+}
+
+/* Living GPU SVG Animations — Car Garage */
+.cg-wheel-spin {
+  animation: cg-spin 0.85s linear infinite;
+}
+
+.cg-car-idle {
+  animation: cg-idle 3.6s ease-in-out infinite;
+}
+
+.cg-car-rev {
+  animation: cg-rev 0.14s linear infinite;
+}
+
+.cg-paint-sheen {
+  animation: cg-sheen-sweep 4.6s ease-in-out infinite;
+}
+
+.cg-beam-cone,
 .car-headlight-beam {
   animation: ls-beam-pulse 2.6s ease-in-out infinite;
 }
 
+.cg-ambient-glow {
+  animation: cg-ambient-breath 4.4s ease-in-out infinite;
+}
+
+.cg-spark-cluster {
+  animation: cg-spark-flicker 0.9s steps(2, end) infinite;
+}
+
+.cg-exhaust-group {
+  animation: cg-exhaust-puff 1.4s ease-out infinite;
+}
+
+.cg-mote {
+  animation: cg-mote-drift 6.2s ease-in-out infinite;
+}
+.cg-mote.m2 { animation-delay: 1.5s; animation-duration: 7.4s; }
+.cg-mote.m3 { animation-delay: 2.8s; animation-duration: 6.8s; }
+.cg-mote.m4 { animation-delay: 4.1s; animation-duration: 8.1s; }
+
+/* Living GPU SVG Animations — Anime World */
+.anime-scarf {
+  transform-origin: -4px -52px;
+  animation: ls-scarf 2.4s ease-in-out infinite;
+}
+
+.anime-scarf.alt {
+  animation-delay: 0.45s;
+}
+
+.aw-cape-sway {
+  transform-origin: 0 -52px;
+  animation: aw-cape 3.2s ease-in-out infinite;
+}
+
+.aw-star {
+  animation: aw-twinkle 3.4s ease-in-out infinite;
+}
+
+.aw-halo-pulse {
+  transform-origin: 442px 64px;
+  animation: aw-halo 5s ease-in-out infinite;
+}
+
+.aw-cloud-drift {
+  animation: aw-cloud 18s ease-in-out infinite alternate;
+}
+
+.aw-cloud-drift.slow {
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+
+.aw-lantern-sway {
+  animation: aw-swing 3.8s ease-in-out infinite;
+}
+
+.aw-lantern-sway.alt {
+  animation-delay: 1.3s;
+}
+
+.aw-branch-sway {
+  animation: aw-branch 5.6s ease-in-out infinite;
+}
+
+.aw-aura-ring {
+  transform-origin: 266px 160px;
+  animation: aw-aura 4.8s ease-in-out infinite;
+}
+
+.aw-island-float {
+  animation: aw-float 6.4s ease-in-out infinite;
+}
+
+.aw-ripple {
+  animation: aw-ripple-shimmer 3.6s ease-in-out infinite;
+}
+
+.aw-firefly {
+  animation: aw-firefly-drift 4.4s ease-in-out infinite;
+}
+.aw-firefly.f2 { animation-delay: 1.1s; }
+.aw-firefly.f3 { animation-delay: 2.2s; }
+.aw-firefly.f4 { animation-delay: 3.1s; }
+
+.anime-petal {
+  animation: ls-petal-drift 5.2s ease-in-out infinite;
+}
+.anime-petal.p2 { animation-delay: 1.4s; }
+.anime-petal.p3 { animation-delay: 2.7s; }
+.anime-petal.p4 { animation-delay: 3.8s; }
+
+@keyframes cg-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cg-idle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-0.8px); }
+}
+
+@keyframes cg-rev {
+  0%, 100% { transform: translate(0px, 0px); }
+  25% { transform: translate(0.6px, -0.7px); }
+  50% { transform: translate(-0.6px, 0.5px); }
+  75% { transform: translate(0.5px, 0.6px); }
+}
+
+@keyframes cg-sheen-sweep {
+  0%, 58% { transform: translateX(-160px) skewX(-22deg); opacity: 0; }
+  72% { opacity: 0.9; }
+  100% { transform: translateX(640px) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes cg-spark-flicker {
+  0% { opacity: 0.2; transform: scale(0.8); }
+  35% { opacity: 1; transform: scale(1.15); }
+  70% { opacity: 0.45; transform: scale(0.9); }
+  100% { opacity: 0.95; transform: scale(1.08); }
+}
+
+@keyframes cg-exhaust-puff {
+  0% { transform: translateX(0); opacity: 0.7; }
+  100% { transform: translateX(-28px) scale(1.25); opacity: 0; }
+}
+
+@keyframes cg-mote-drift {
+  0%, 100% { transform: translate(0, 0); opacity: 0.2; }
+  50% { transform: translate(12px, -16px); opacity: 0.72; }
+}
+
+@keyframes cg-ambient-breath {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+@keyframes cg-pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.4); opacity: 1; }
+}
+
 @keyframes ls-scarf {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-6deg); }
+  50% { transform: rotate(-7deg); }
+}
+
+@keyframes aw-cape {
+  0%, 100% { transform: skewX(0deg); }
+  50% { transform: skewX(4deg); }
+}
+
+@keyframes aw-twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes aw-halo {
+  0%, 100% { opacity: 0.78; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.07); }
+}
+
+@keyframes aw-cloud {
+  from { transform: translateX(-22px); }
+  to { transform: translateX(26px); }
+}
+
+@keyframes aw-swing {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+@keyframes aw-branch {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.4deg); }
+}
+
+@keyframes aw-aura {
+  0%, 100% { opacity: 0.42; transform: rotate(0deg) scale(1); }
+  50% { opacity: 0.72; transform: rotate(180deg) scale(1.04); }
+}
+
+@keyframes aw-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes aw-ripple-shimmer {
+  0%, 100% { opacity: 0.16; transform: scaleX(0.95); }
+  50% { opacity: 0.36; transform: scaleX(1.08); }
+}
+
+@keyframes aw-firefly-drift {
+  0%, 100% { transform: translate(0, 0); opacity: 0.28; }
+  50% { transform: translate(10px, -14px); opacity: 0.95; }
 }
 
 @keyframes ls-petal-drift {
   0% { transform: translate(0, 0) rotate(0deg); opacity: 0.85; }
-  50% { transform: translate(-12px, 14px) rotate(120deg); opacity: 0.95; }
-  100% { transform: translate(-22px, 28px) rotate(240deg); opacity: 0; }
+  50% { transform: translate(-18px, 24px) rotate(130deg); opacity: 0.95; }
+  100% { transform: translate(-34px, 52px) rotate(260deg); opacity: 0; }
 }
 
 @keyframes ls-beam-pulse {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 0.52; }
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+
+@media (max-width: 640px) {
+  .cg-ctrl-status {
+    width: 100%;
+    margin-left: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cg-wheel-spin,
+  .cg-car-idle,
+  .cg-car-rev,
+  .cg-paint-sheen,
+  .cg-beam-cone,
+  .car-headlight-beam,
+  .cg-ambient-glow,
+  .cg-spark-cluster,
+  .cg-exhaust-group,
+  .cg-mote,
   .anime-scarf,
+  .aw-cape-sway,
+  .aw-star,
+  .aw-halo-pulse,
+  .aw-cloud-drift,
+  .aw-lantern-sway,
+  .aw-branch-sway,
+  .aw-aura-ring,
+  .aw-island-float,
+  .aw-ripple,
+  .aw-firefly,
   .anime-petal,
-  .car-headlight-beam {
-    animation: none;
+  .world-step.is-building .world-step-dot {
+    animation: none !important;
   }
 
   .world-choice-card:hover {

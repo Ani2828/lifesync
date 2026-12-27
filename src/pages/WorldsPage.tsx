@@ -16,8 +16,8 @@ export default function WorldsPage({
   habitsTotal: number
 }) {
   const level = Math.floor(totalXp / 100) + 1
-  const completedCars = Math.floor(totalXp / 100)
-  const xpInLevel = totalXp % 100
+  const completedCars = Math.floor(totalXp / 1000)
+  const xpInCar = totalXp % 1000
 
   return (
     <section className="worlds-page">
@@ -49,8 +49,8 @@ export default function WorldsPage({
             world.id === 'lotus'
               ? `${Math.max(1, Math.min(8, Math.floor(totalXp / 50) + 1))} blooms unlocked`
               : world.id === 'anime'
-                ? `Level ${level} · ${xpInLevel}/100 XP`
-                : `${completedCars} ${completedCars === 1 ? 'car' : 'cars'} stored`
+                ? `Level ${level} · ${totalXp} XP`
+                : `${completedCars} built · ${xpInCar}/1,000 XP`
           return (
             <button
               key={world.id}
