@@ -614,7 +614,7 @@ export default function VisionBoardPage() {
         rotation: -2,
         opacity: 1,
         kicker: 'NOTE',
-        text: 'Write a little reminder or affirmation here.',
+        text: 'Write text here',
         fontFamily: 'sans',
         fontSize: 16,
         color: '#2b1f18',
@@ -1043,7 +1043,7 @@ export default function VisionBoardPage() {
                     Add a subheading
                   </button>
                   <button type="button" className="vs-text-preset is-body" onClick={() => addTextPreset('body')}>
-                    Add a little body text
+                    Add body text
                   </button>
                   <button type="button" className="vs-text-preset is-quote" onClick={() => addTextPreset('quote')}>
                     “Add an italic quote”

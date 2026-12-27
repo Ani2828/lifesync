@@ -11,9 +11,9 @@ export const WORLD_META: {
   tagline: string
   icon: typeof Flower2
 }[] = [
-  { id: 'lotus', name: 'Lotus Garden', tagline: 'Blooming lotuses expand as your XP grows.', icon: Flower2 },
-  { id: 'anime', name: 'Anime World', tagline: 'An original traveler evolves through 5 stages.', icon: Sparkles },
-  { id: 'garage', name: 'Car Garage', tagline: 'Assemble parts with XP and fill your garage.', icon: Car },
+  { id: 'lotus', name: 'Lotus Garden', tagline: 'Grows with XP', icon: Flower2 },
+  { id: 'anime', name: 'Anime World', tagline: '5 stages', icon: Sparkles },
+  { id: 'garage', name: 'Car Garage', tagline: '1,000 XP / car', icon: Car },
 ]
 
 export default function GrowingWorldCard({
@@ -36,18 +36,14 @@ export default function GrowingWorldCard({
       <div className="world-header">
         <div className="world-header-copy">
           <span className="section-kicker">XP WORLD</span>
-          <h3>Your progress grows with you</h3>
-          <p>
-            Missed days never erase a bloom, stage, or parked car.
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+            <h3>Progress world</h3>
             {showExpandLink && (
-              <>
-                {' '}
-                <Link to="/worlds" className="text-link" style={{ margin: 0 }}>
-                  Explore all worlds
-                </Link>
-              </>
+              <Link to="/worlds" className="text-link" style={{ margin: 0 }}>
+                All worlds
+              </Link>
             )}
-          </p>
+          </div>
         </div>
 
         <div className="world-tabs" role="tablist" aria-label="Choose XP world theme">

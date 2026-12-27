@@ -99,9 +99,8 @@ export default function AnalyticsPage({
             <span className="eyebrow-line" /> ANALYTICS
           </span>
           <h1>
-            Your life, in view<span className="title-period">.</span>
+            Analytics<span className="title-period">.</span>
           </h1>
-          <p>Real activity across tasks, habits, health, spending, and reading.</p>
         </div>
         <span className="analytics-hero-icon">
           <ChartNoAxesCombined size={28} />
@@ -109,7 +108,7 @@ export default function AnalyticsPage({
       </div>
       <div className="analytics-stat-grid">
         <article className="panel analytics-stat">
-          <span className="section-kicker">PLANS COMPLETED</span>
+          <span className="section-kicker">TASKS COMPLETED</span>
           <strong>
             {completedTasks}
             <small> / {monthTasks.length}</small>
@@ -119,35 +118,28 @@ export default function AnalyticsPage({
         <article className="panel analytics-stat">
           <span className="section-kicker">HABIT CHECK-INS</span>
           <strong>{monthHabits}</strong>
-          <p>Little rituals tended</p>
+          <p>This month</p>
         </article>
         <article className="panel analytics-stat">
-          <span className="section-kicker">MOVEMENT TODAY</span>
+          <span className="section-kicker">MOVEMENT</span>
           <strong>
             {movement}
             <small> min</small>
           </strong>
-          <p>Every bit counts</p>
+          <p>Today</p>
         </article>
         <article className="panel analytics-stat">
           <span className="section-kicker">PAGES READ</span>
           <strong>{read.toLocaleString()}</strong>
-          <p>Across your library</p>
+          <p>Total</p>
         </article>
       </div>
       <div className="analytics-content">
         <article className="panel analytics-chart-panel">
           <div className="chart-panel-head">
             <div>
-              <span className="section-kicker">YOUR PROGRESS, AT A GLANCE</span>
-              <h3>Plans & rituals</h3>
-              <p>
-                {range === 'week'
-                  ? 'Daily completion (last 7 days)'
-                  : range === 'month'
-                    ? 'Weekly completion (last 4 weeks)'
-                    : 'Monthly completion (last 12 months)'}
-              </p>
+              <span className="section-kicker">COMPLETION</span>
+              <h3>Tasks &amp; habits</h3>
             </div>
             <RangeFilter value={range} onChange={setRange} label="Productivity chart range" />
           </div>
@@ -182,13 +174,9 @@ export default function AnalyticsPage({
           </div>
         </article>
         <article className="panel analytics-money">
-          <span className="section-kicker">MONEY NOTICED</span>
+          <span className="section-kicker">SPENDING</span>
           <span className="analytics-money-value">₹{spent.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
-          <p>Recorded spending this month</p>
-          <div className="growth-prompt-rule" />
-          <span className="section-kicker">SUMMARY</span>
-          <h3>Spot patterns across weeks and months.</h3>
-          <p>Switch any chart between Week, Month, and Year to zoom in or out.</p>
+          <p>This month</p>
         </article>
       </div>
       <div className="analytics-visual-grid">

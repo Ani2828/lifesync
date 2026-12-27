@@ -147,24 +147,17 @@ export default function AccountAuthCard({
       <div className="settings-card-head">
         <div>
           <span className="section-kicker">
-            <UserCheck size={12} /> ACCOUNT &amp; CLOUD SYNC
+            <UserCheck size={12} /> ACCOUNT
           </span>
           <h2>
             {!configured
-              ? 'Connect Supabase for accounts & sync'
+              ? 'Supabase setup'
               : session
-                ? 'Your LifeSync account'
+                ? 'Account'
                 : authMode === 'signup'
-                  ? 'Create your account'
-                  : 'Sign in to your account'}
+                  ? 'Create account'
+                  : 'Sign in'}
           </h2>
-          <p>
-            {!configured
-              ? 'Accounts, cloud progress sync, and friend requests require a Supabase project with Row Level Security.'
-              : session
-                ? 'Manage Google or email sign-in, cloud backup consent, and your privacy settings.'
-                : 'Sign in with Google or email so your progress, XP, worlds, and friends stay tied to your account.'}
-          </p>
         </div>
         {session && (
           <span className={`sync-status-pill is-${!syncEnabled ? 'local' : syncState}`}>
@@ -312,12 +305,6 @@ export default function AccountAuthCard({
               </button>
             </div>
           </div>
-          <p className="settings-privacy-note">
-            <ShieldCheck size={13} strokeWidth={1.9} />
-            <span>
-              Journal, money, health, and unshared plans stay private to your account via Supabase Row Level Security. Signing out clears active data on this device.
-            </span>
-          </p>
         </div>
       )}
 

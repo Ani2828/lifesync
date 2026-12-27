@@ -82,7 +82,7 @@ export default function XpCard(props: Props) {
         <div className="xp-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={inLevel}>
           <div style={{ width: `${inLevel}%` }} />
         </div>
-        <small className="tabular">{100 - inLevel} XP to Level {level + 1} · Task +10 · Habit +15</small>
+        <small className="tabular">{100 - inLevel} XP to Level {level + 1}</small>
       </div>
       {gain > 0 && (
         <div className="xp-burst tabular" role="status">

@@ -27,11 +27,8 @@ export default function WorldsPage({
             <span className="eyebrow-line" /> XP WORLDS
           </span>
           <h1>
-            Your growing worlds<span className="title-period">.</span>
+            XP Worlds<span className="title-period">.</span>
           </h1>
-          <p>
-            Choose a living world powered by your real XP (task +10, habit +15). Missed days never erase what you built.
-          </p>
         </div>
         <div className="date-chip">
           <Layers size={16} strokeWidth={1.75} />

@@ -48,8 +48,6 @@ export default function SettingsPage({
   setWorldTheme: (next: WorldThemeId) => void
   setActive: (page: string) => void
 }) {
-  const activePreset = THEME_PRESETS.find(item => item.id === preset) ?? THEME_PRESETS[0]
-
   function resetAppearance() {
     setTheme('light')
     setPreset('crimson')
@@ -65,120 +63,91 @@ export default function SettingsPage({
             <span className="eyebrow-line" /> SETTINGS
           </span>
           <h1>
-            Make LifeSync yours<span className="title-period">.</span>
+            Settings<span className="title-period">.</span>
           </h1>
-          <p>
-            Choose a theme for your mood or age group, adjust text size for easy reading, and tune comfort preferences on this device.
-          </p>
         </div>
         <span className="settings-hero-badge" aria-hidden="true">
           <SlidersHorizontal size={24} strokeWidth={1.7} />
         </span>
       </div>
 
-      {/* ACCOUNT & CLOUD SYNC */}
       <AccountAuthCard onOpenFriends={() => setActive('Family & Friends')} />
 
-      {/* TEXT SIZE CONTROL */}
+      {/* TEXT SIZE */}
       <article className="panel settings-card">
         <div className="settings-card-head">
           <div>
             <span className="section-kicker">
-              <Type size={12} /> TEXT SIZE & READABILITY
+              <Type size={12} /> TEXT SIZE
             </span>
-            <h2>Adjust reading size</h2>
-            <p>Scales headings, task lists, notes, buttons, and labels across the app without distorting charts or the Vision Board.</p>
+            <h2>Display scale</h2>
           </div>
           <span className="settings-size-pill">{textSize}%</span>
         </div>
 
-        <div className="settings-size-layout">
-          <div className="settings-size-controls">
-            <div className="settings-size-presets" role="group" aria-label="Text size presets">
-              {TEXT_SIZE_PRESETS.map(opt => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-pressed={textSize === opt.value}
-                  className={textSize === opt.value ? 'is-active' : ''}
-                  onClick={() => setTextSize(opt.value)}
-                >
-                  <strong style={{ fontSize: `${Math.round(13 * (opt.value / 100))}px` }}>Aa</strong>
-                  <span>{opt.label}</span>
-                  <small>{opt.note}</small>
-                </button>
-              ))}
-            </div>
-
-            <div className="settings-slider-row">
+        <div className="settings-size-controls">
+          <div className="settings-size-presets" role="group" aria-label="Text size presets">
+            {TEXT_SIZE_PRESETS.map(opt => (
               <button
+                key={opt.id}
                 type="button"
-                className="settings-step-btn"
-                aria-label="Decrease text size"
-                onClick={() => setTextSize(clampTextSize(textSize - 5))}
+                aria-pressed={textSize === opt.value}
+                className={textSize === opt.value ? 'is-active' : ''}
+                onClick={() => setTextSize(opt.value)}
               >
-                <Minus size={14} /> A
+                <strong style={{ fontSize: `${Math.round(13 * (opt.value / 100))}px` }}>Aa</strong>
+                <span>{opt.label}</span>
+                <small>{opt.note}</small>
               </button>
-              <input
-                type="range"
-                min={85}
-                max={135}
-                step={1}
-                value={textSize}
-                aria-label="Text size percentage"
-                onChange={e => setTextSize(clampTextSize(e.target.value))}
-              />
-              <button
-                type="button"
-                className="settings-step-btn"
-                aria-label="Increase text size"
-                onClick={() => setTextSize(clampTextSize(textSize + 5))}
-              >
-                A <Plus size={14} />
-              </button>
-            </div>
+            ))}
+          </div>
 
+          <div className="settings-slider-row">
+            <button
+              type="button"
+              className="settings-step-btn"
+              aria-label="Decrease text size"
+              onClick={() => setTextSize(clampTextSize(textSize - 5))}
+            >
+              <Minus size={14} /> A
+            </button>
+            <input
+              type="range"
+              min={85}
+              max={135}
+              step={1}
+              value={textSize}
+              aria-label="Text size percentage"
+              onChange={e => setTextSize(clampTextSize(e.target.value))}
+            />
+            <button
+              type="button"
+              className="settings-step-btn"
+              aria-label="Increase text size"
+              onClick={() => setTextSize(clampTextSize(textSize + 5))}
+            >
+              A <Plus size={14} />
+            </button>
+          </div>
+
+          {textSize !== 100 && (
             <div className="settings-inline-foot">
-              <small>Saved automatically on this device ({textSize}% scale).</small>
-              {textSize !== 100 && (
-                <button type="button" className="settings-reset-link" onClick={() => setTextSize(100)}>
-                  <RotateCcw size={12} /> Reset to 100%
-                </button>
-              )}
+              <button type="button" className="settings-reset-link" onClick={() => setTextSize(100)}>
+                <RotateCcw size={12} /> Reset to 100%
+              </button>
             </div>
-          </div>
-
-          <div className="settings-preview-card" aria-label="Live text size preview">
-            <span className="settings-preview-kicker" style={{ fontSize: `calc(10px * ${textSize / 100})` }}>
-              LIVE PREVIEW · {activePreset.name.toUpperCase()}
-            </span>
-            <h3 style={{ fontSize: `calc(20px * ${textSize / 100})` }}>
-              Morning plan looks clear
-            </h3>
-            <p style={{ fontSize: `calc(13px * ${textSize / 100})` }}>
-              Drink water, read 10 pages, and finish one meaningful task before evening.
-            </p>
-            <div className="settings-preview-row">
-              <span className="settings-preview-chip" style={{ fontSize: `calc(11px * ${textSize / 100})` }}>
-                +15 XP Habit
-              </span>
-              <span className="settings-preview-btn" style={{ fontSize: `calc(11.5px * ${textSize / 100})` }}>
-                Mark done
-              </span>
-            </div>
-          </div>
+          )}
         </div>
       </article>
 
-      {/* THEME GALLERY */}
+      {/* THEMES */}
       <article className="panel settings-card">
         <div className="settings-card-head">
           <div>
             <span className="section-kicker">
-              <Palette size={12} /> THEMES & VIBES ({THEME_PRESETS.length})
+              <Palette size={12} /> APPEARANCE
             </span>
-            <h2>Pick a theme for your vibe or age group</h2>
-            <p>Every theme works in both Light and Dark mode with readable contrast.</p>
+            <h2>Themes</h2>
           </div>
           <div className="settings-mode-toggle" role="group" aria-label="Appearance mode">
             <button
@@ -231,7 +200,6 @@ export default function SettingsPage({
                             )}
                           </div>
                           <span className="settings-audience">{item.audience}</span>
-                          <small>{item.description}</small>
                         </div>
                       </button>
                     )
@@ -243,16 +211,15 @@ export default function SettingsPage({
         </div>
       </article>
 
-      {/* COMFORT, XP WORLD & ACCOUNT */}
+      {/* XP WORLD & PREFERENCES */}
       <div className="settings-bottom-grid">
         <article className="panel settings-card">
           <div className="settings-card-head">
             <div>
               <span className="section-kicker">
-                <Sparkles size={12} /> XP WORLD THEME
+                <Sparkles size={12} /> XP WORLD
               </span>
-              <h2>Living progress world</h2>
-              <p>Choose what grows as you earn XP from tasks and habits.</p>
+              <h2>Active world</h2>
             </div>
           </div>
           <div className="settings-world-pills">
@@ -277,17 +244,14 @@ export default function SettingsPage({
           <div className="settings-card-head">
             <div>
               <span className="section-kicker">
-                <SlidersHorizontal size={12} /> COMFORT & ACCOUNT
+                <SlidersHorizontal size={12} /> PREFERENCES
               </span>
-              <h2>Accessibility & sync</h2>
+              <h2>Motion &amp; reset</h2>
             </div>
           </div>
 
           <label className="settings-switch-row">
-            <div>
-              <strong>Reduce animations</strong>
-              <small>Calmer screens with minimal motion (easier on eyes & battery).</small>
-            </div>
+            <strong>Reduce motion</strong>
             <input
               type="checkbox"
               checked={reducedMotion}
@@ -300,7 +264,7 @@ export default function SettingsPage({
               <Users size={14} /> Family &amp; Friends <ArrowRight size={13} />
             </button>
             <button type="button" className="settings-reset-btn" onClick={resetAppearance}>
-              <RotateCcw size={13} /> Reset look & text size
+              <RotateCcw size={13} /> Reset defaults
             </button>
           </div>
         </article>

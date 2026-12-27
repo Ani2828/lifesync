@@ -501,9 +501,6 @@ export default function ConnectionsPage({
           <h1>
             Family &amp; friends<span className="title-period">.</span>
           </h1>
-          <p>
-            Stay consistent with your circle, share group plans and goal streaks, or invite friends via WhatsApp, Instagram, and more.
-          </p>
           <div className="connections-hero-actions">
             <button
               type="button"
@@ -517,7 +514,7 @@ export default function ConnectionsPage({
               className="health-secondary"
               onClick={() => setActive?.('Settings')}
             >
-              <Settings size={14} /> Account in Settings
+              <Settings size={14} /> Account
             </button>
           </div>
         </div>
@@ -532,12 +529,12 @@ export default function ConnectionsPage({
             <UserPlus size={18} strokeWidth={1.75} />
           </span>
           <div className="connection-signin-copy">
-            <span className="section-kicker">ACCOUNT REQUIRED</span>
-            <h2>Sign in from Settings to connect with friends</h2>
+            <span className="section-kicker">SIGN IN REQUIRED</span>
+            <h2>Sign in from Settings</h2>
             <p>
               {!configured
-                ? 'Supabase isn’t connected yet. Open Settings to finish account setup, or invite friends to LifeSync right away using WhatsApp, Instagram, and other sharing apps.'
-                : 'Your login, Google Sign-In, and cloud sync controls now live in Settings. Sign in there to add friends, share group plans, and keep streaks together.'}
+                ? 'Configure Supabase in Settings to enable friends and shared plans.'
+                : 'Sign in via Settings to add friends and share goals.'}
             </p>
             <div className="connection-signin-actions">
               <button
@@ -545,14 +542,14 @@ export default function ConnectionsPage({
                 className="primary-action"
                 onClick={() => setActive?.('Settings')}
               >
-                <Settings size={14} /> Go to Settings <ArrowRight size={14} />
+                <Settings size={14} /> Settings <ArrowRight size={14} />
               </button>
               <button
                 type="button"
                 className="health-secondary"
                 onClick={() => setSharePayload({ kind: 'app' })}
               >
-                <Share2 size={14} /> Share LifeSync invite
+                <Share2 size={14} /> Invite
               </button>
             </div>
           </div>
@@ -610,8 +607,7 @@ export default function ConnectionsPage({
               <div className="connection-section-head">
                 <div>
                   <span className="section-kicker">ADD FRIEND</span>
-                  <h2>Send a request</h2>
-                  <p>Search by exact username, or invite someone new.</p>
+                  <h2>Add by username</h2>
                 </div>
                 <span className="connection-bubble">
                   <Heart size={18} strokeWidth={1.75} />
@@ -630,13 +626,12 @@ export default function ConnectionsPage({
                 </button>
               </form>
               <div className="connection-invite-inline">
-                <span className="connection-helper">Friend not on LifeSync yet?</span>
                 <button
                   type="button"
                   className="connection-invite-link"
                   onClick={() => setSharePayload({ kind: 'app' })}
                 >
-                  <Share2 size={12} /> Share via WhatsApp / Instagram
+                  <Share2 size={12} /> Invite via WhatsApp / Instagram
                 </button>
               </div>
               {friends.length > 0 && (
@@ -689,7 +684,6 @@ export default function ConnectionsPage({
                 <div>
                   <span className="section-kicker">INBOX</span>
                   <h2>Friend requests</h2>
-                  <p>Accept or decline incoming invites.</p>
                 </div>
                 <span className="connection-bubble">
                   <Mail size={18} strokeWidth={1.75} />
@@ -744,7 +738,6 @@ export default function ConnectionsPage({
                 <div>
                   <span className="section-kicker">ACTIVITIES</span>
                   <h2>Group plans</h2>
-                  <p>Private by default unless you share.</p>
                 </div>
                 <span className="connection-bubble">
                   <CalendarCheck size={18} strokeWidth={1.75} />
@@ -837,8 +830,7 @@ export default function ConnectionsPage({
               <div className="connection-section-head">
                 <div>
                   <span className="section-kicker">SHARED GOALS</span>
-                  <h2>Streaks &amp; check-ins</h2>
-                  <p>Track shared goals with accepted friends.</p>
+                  <h2>Shared goals</h2>
                 </div>
                 <span className="connection-bubble">
                   <Target size={18} strokeWidth={1.75} />
@@ -945,9 +937,6 @@ export default function ConnectionsPage({
             </article>
           </div>
 
-          <p className="connections-local-note">
-            Activities and goals stay private until shared with accepted friends or explicitly invited via the Share button. Sync uses Supabase Row Level Security. Manage your login &amp; sign-out in Settings.
-          </p>
         </>
       )}
 

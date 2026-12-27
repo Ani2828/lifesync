@@ -201,9 +201,8 @@ export default function CalendarRemindersPage({
             <span className="eyebrow-line" /> CALENDAR &amp; REMINDERS
           </span>
           <h1>
-            Calendar &amp; reminders<span className="title-period">.</span>
+            Calendar &amp; Reminders<span className="title-period">.</span>
           </h1>
-          <p>Track scheduled tasks on a real monthly calendar, get timed alerts, and export to Google, Apple, or Outlook.</p>
         </div>
         <div className="cal-hero-actions">
           <button type="button" className="cancel-button" onClick={exportMonthCalendar}>

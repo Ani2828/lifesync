@@ -187,15 +187,14 @@ export default function PlansPage({
             <span className="eyebrow-line" /> SCHEDULE
           </span>
           <h1>
-            Your plans<span className="title-period">.</span>
+            Plans<span className="title-period">.</span>
           </h1>
-          <p>Manage weekly plans, monthly habits, and goals.</p>
         </div>
         <button
           className="primary-action"
           onClick={() => (view === 'goals' ? setAddingGoal(true) : view === 'month' ? onAddHabit() : openAddTask(selectedDate))}
         >
-          <Plus size={15} /> {view === 'goals' ? 'Add a goal' : view === 'month' ? 'Add a habit' : 'Add a plan'}
+          <Plus size={15} /> {view === 'goals' ? 'Add goal' : view === 'month' ? 'Add habit' : 'Add task'}
         </button>
       </div>
 
@@ -348,10 +347,9 @@ export default function PlansPage({
                   <span className="empty-icon-badge">
                     <CalendarDays size={18} strokeWidth={1.75} />
                   </span>
-                  <strong>Leave a little breathing room.</strong>
-                  <p>Add something when it feels right.</p>
+                  <strong>No tasks scheduled</strong>
                   <button type="button" onClick={() => openAddTask(selectedDate)}>
-                    <Plus size={14} /> Add a plan
+                    <Plus size={14} /> Add task
                   </button>
                 </div>
               )}
@@ -360,11 +358,9 @@ export default function PlansPage({
               <span className="note-flower">
                 <Target size={18} strokeWidth={1.75} />
               </span>
-              <span className="section-kicker">PLANNING NOTE</span>
-              <h3>Focus on your top priorities.</h3>
-              <p>Keep each day realistic. Completed tasks move automatically into your weekly and yearly trends.</p>
-              <div className="week-note-line" />
-              <span className="week-note-signoff">Steady consistency</span>
+              <span className="section-kicker">WEEKLY</span>
+              <h3>Focus</h3>
+              <p>{tasks.filter(t => days.some(d => d.key === t.date) && t.done).length} / {weekCount} completed</p>
             </aside>
           </div>
         </>
@@ -377,7 +373,6 @@ export default function PlansPage({
               <div>
                 <span className="section-kicker">MONTHLY GRID</span>
                 <h2>{month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h2>
-                <p>Tap a day to keep track of each ritual you tend.</p>
               </div>
               <div className="month-controls">
                 <button
@@ -414,9 +409,8 @@ export default function PlansPage({
               </div>
               <div>
                 <strong>
-                  {monthWins} <small>check-ins this month</small>
+                  {monthWins} <small>check-ins</small>
                 </strong>
-                <p>Each small mark is proof you showed up.</p>
               </div>
               <div className="month-summary-flower">
                 <Flame size={18} strokeWidth={1.75} />
@@ -499,10 +493,9 @@ export default function PlansPage({
                 <span className="empty-icon-badge">
                   <Sprout size={18} strokeWidth={1.75} />
                 </span>
-                <strong>No rituals yet.</strong>
-                <p>Add a small habit to start tracking your month.</p>
+                <strong>No habits yet</strong>
                 <button type="button" onClick={onAddHabit}>
-                  <Plus size={14} /> Add your first habit
+                  <Plus size={14} /> Add habit
                 </button>
               </div>
             )}
@@ -511,9 +504,8 @@ export default function PlansPage({
               <span>
                 <i /> Complete
               </span>
-              <span>Weeks have their own soft color</span>
               <strong>
-                {monthDays} days · {habits.length} {habits.length === 1 ? 'ritual' : 'rituals'}
+                {monthDays} days · {habits.length} {habits.length === 1 ? 'habit' : 'habits'}
               </strong>
             </div>
           </section>
@@ -521,9 +513,8 @@ export default function PlansPage({
           <article className="panel monthly-chart-panel">
             <div className="insight-heading">
               <div>
-                <span className="section-kicker">YOUR MONTH, IN MOMENTUM</span>
-                <h3>Consistency through the weeks</h3>
-                <p>See how habit check-ins and planned tasks moved together.</p>
+                <span className="section-kicker">MOMENTUM</span>
+                <h3>Weekly consistency</h3>
               </div>
               <span className="chart-month-tag">{month.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()}</span>
             </div>
@@ -544,19 +535,18 @@ export default function PlansPage({
                     }}
                     formatter={value => [`${value}%`]}
                   />
-                  <Bar dataKey="habits" name="Habit rhythm" fill="#ef4444" radius={[4, 4, 0, 0]} maxBarSize={25} />
-                  <Bar dataKey="tasks" name="Plans completed" fill="#facc15" radius={[4, 4, 0, 0]} maxBarSize={25} />
+                  <Bar dataKey="habits" name="Habits" fill="#ef4444" radius={[4, 4, 0, 0]} maxBarSize={25} />
+                  <Bar dataKey="tasks" name="Tasks" fill="#facc15" radius={[4, 4, 0, 0]} maxBarSize={25} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
             <div className="monthly-chart-legend">
               <span>
-                <i className="habit-legend-dot" /> Habit rhythm
+                <i className="habit-legend-dot" /> Habits
               </span>
               <span>
-                <i className="task-legend-dot" /> Plans completed
+                <i className="task-legend-dot" /> Tasks
               </span>
-              <small>Percent of planned check-ins</small>
             </div>
           </article>
 
@@ -564,9 +554,8 @@ export default function PlansPage({
             <article className="panel consistency-panel">
               <div className="insight-heading">
                 <div>
-                  <span className="section-kicker">YOUR STEADY STARS</span>
-                  <h3>Most consistent habits</h3>
-                  <p>Little rituals, ranked by this month’s check-ins.</p>
+                  <span className="section-kicker">CONSISTENCY</span>
+                  <h3>Top habits</h3>
                 </div>
                 <span className="rank-badge">TOP {Math.min(15, habits.length)}</span>
               </div>
@@ -585,14 +574,13 @@ export default function PlansPage({
                   </li>
                 ))}
               </ol>
-              {habits.length === 0 && <p className="insight-empty">Add a ritual to start seeing your consistency.</p>}
+              {habits.length === 0 && <p className="insight-empty">No habits yet</p>}
             </article>
             <article className="panel task-progress-panel">
               <div className="insight-heading">
                 <div>
-                  <span className="section-kicker">THE MONTH IN MOTION</span>
-                  <h3>Tasks progress</h3>
-                  <p>Day-by-day follow-through, with your streaks.</p>
+                  <span className="section-kicker">TASKS</span>
+                  <h3>Daily progress</h3>
                 </div>
                 <span className="tasks-progress-icon">
                   <Target size={17} />
@@ -653,8 +641,7 @@ export default function PlansPage({
             </span>
             <div>
               <span className="section-kicker">GOALS</span>
-              <h2>One goal, one next step.</h2>
-              <p>Break your hopes into small actions you can actually fit into your life.</p>
+              <h2>Goals</h2>
             </div>
           </div>
 
@@ -662,8 +649,8 @@ export default function PlansPage({
             <form className="goal-form panel" onSubmit={createGoal}>
               <div className="vision-form-title">
                 <div>
-                  <span className="section-kicker">PLANT A NEW INTENTION</span>
-                  <h3>What are you working toward?</h3>
+                  <span className="section-kicker">NEW GOAL</span>
+                  <h3>Add goal</h3>
                 </div>
                 <button type="button" aria-label="Close form" onClick={() => setAddingGoal(false)}>
                   <X size={17} />
@@ -800,10 +787,9 @@ export default function PlansPage({
               <span className="empty-icon-badge">
                 <Target size={20} strokeWidth={1.75} />
               </span>
-              <h3>Your next chapter starts small.</h3>
-              <p>Add one goal, then turn it into a few kind, doable steps.</p>
+              <h3>No goals yet</h3>
               <button className="primary-action" onClick={() => setAddingGoal(true)}>
-                <Plus size={14} /> Add your first goal
+                <Plus size={14} /> Add goal
               </button>
             </div>
           )}

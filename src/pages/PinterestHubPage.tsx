@@ -303,9 +303,8 @@ export default function PinterestHubPage({ setActive }: { setActive: (page: stri
             <span className="eyebrow-line" /> PINTEREST
           </span>
           <h1>
-            Pinterest inspiration hub<span className="title-period">.</span>
+            Pinterest Hub<span className="title-period">.</span>
           </h1>
-          <p>Save Pins by image upload or link, then attach them to any LifeSync module — syncs with your account.</p>
         </div>
         <span className="pinterest-hub-mark" aria-hidden="true">
           P
@@ -316,9 +315,8 @@ export default function PinterestHubPage({ setActive }: { setActive: (page: stri
       <section className="panel pin-add-panel">
         <div className="pin-add-head">
           <div>
-            <span className="section-kicker">ADD A PIN</span>
-            <h2>Save inspiration right now</h2>
-            <p>Works everywhere — upload a saved Pin screenshot or paste its image address.</p>
+            <span className="section-kicker">ADD PIN</span>
+            <h2>Save image</h2>
           </div>
           <div className="world-tabs" role="tablist" aria-label="Pin import method">
             <button

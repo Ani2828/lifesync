@@ -22,18 +22,16 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, BoundarySt
           <span className="state-icon-badge is-coral" aria-hidden="true">
             <TriangleAlert size={28} />
           </span>
-          <span className="section-kicker">A SMALL HICCUP</span>
-          <h1>Let’s get you back on track.</h1>
-          <p>
-            LifeSync ran into an unexpected display error. Your saved plans, habits, and notes are still safe on this device.
-          </p>
+          <span className="section-kicker">ERROR</span>
+          <h1>Something went wrong</h1>
+          <p>Your saved data remains on this device.</p>
           <small className="state-detail">{this.state.message}</small>
           <button
             type="button"
             className="primary-action"
             onClick={() => window.location.reload()}
           >
-            <RefreshCw size={15} /> Reload LifeSync
+            <RefreshCw size={15} /> Reload
           </button>
         </div>
       </div>
@@ -63,7 +61,7 @@ export function OfflineBanner() {
     <div className="app-offline-banner" role="status" aria-live="polite">
       <WifiOff size={15} aria-hidden="true" />
       <span>
-        <strong>You’re offline.</strong> Everything you change stays saved on this device and will sync when you’re back online.
+        <strong>Offline.</strong> Changes save locally and sync when reconnected.
       </span>
     </div>
   )
@@ -79,7 +77,6 @@ export function LoadingScreen() {
           <span className="loading-dot is-turquoise" />
           <strong>LifeSync</strong>
         </div>
-        <p className="loading-caption">Getting your space ready…</p>
         <div className="loading-skeleton hero-skel" />
         <div className="loading-skel-row">
           <div className="loading-skeleton card-skel" />

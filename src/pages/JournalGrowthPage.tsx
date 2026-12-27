@@ -480,7 +480,7 @@ export default function JournalGrowthPage({
   const dateInfo = formatDateHeading(diaryDate)
   const previewNote: GrowthNote = {
     id: 0,
-    title: noteTitle || (noteFormat === 'quote' ? '' : 'A little reminder'),
+    title: noteTitle || (noteFormat === 'quote' ? '' : 'Note'),
     text:
       noteText ||
       (noteFormat === 'quote'
@@ -604,9 +604,8 @@ export default function JournalGrowthPage({
             <span className="eyebrow-line" /> JOURNAL & GROWTH
           </span>
           <h1>
-            Your private diary<span className="title-period">.</span>
+            Journal<span className="title-period">.</span>
           </h1>
-          <p>Write on lined pages like a real notebook, pin custom sticky notes, and decorate with Pinterest stickers.</p>
         </div>
         <span className="growth-hero-art" aria-hidden="true">
           <BookOpen size={26} strokeWidth={1.6} />

@@ -177,10 +177,6 @@ export default function ShareInviteModal({
           </button>
         </div>
 
-        <p className="share-modal-sub">
-          Send this to friends — even if they don’t have LifeSync yet. Only the text below is shared; your journal, health, and money stay private.
-        </p>
-
         <div className="share-preview-box" aria-label="Invite message preview">
           <p>{text}</p>
         </div>
