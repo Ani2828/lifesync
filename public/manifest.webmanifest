@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "theme_color": "#141312",
-  "background_color": "#141312",
+  "theme_color": "#f5b584",
+  "background_color": "#f9d68c",
   "categories": ["productivity", "lifestyle", "health"],
   "icons": [
     {

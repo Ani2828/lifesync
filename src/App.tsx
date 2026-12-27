@@ -718,7 +718,7 @@ function App() {
     <a className="skip-link" href="#main-content">Skip to main content</a>
     {menuOpen && <button className="mobile-overlay" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
     <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
-      <div className="brand"><span className="brand-mark"><Sparkles size={18} /></span><span>LifeSync</span><button className="close-menu" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={19} /></button></div>
+      <div className="brand"><span className="brand-mark" style={{ padding: 0, overflow: 'hidden', background: '#f5b584' }}><img src="/icon-192.png" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /></span><span>LifeSync</span><button className="close-menu" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={19} /></button></div>
       <div className="workspace-label">YOUR SPACE</div>
       <nav className="navigation" aria-label="Main navigation">{navigation.map(item => { const Icon = item.icon; return <button key={item.name} className={`nav-item ${active === item.name ? 'active' : ''}`} aria-current={active === item.name ? 'page' : undefined} onClick={() => { setActive(item.name); setMenuOpen(false) }}><Icon size={18} strokeWidth={1.8} /><span>{item.name}</span>{item.name === 'Today' && <span className="nav-dot" />}</button> })}</nav>
       <div className="sidebar-note"><span className="note-flower"><Target size={16} strokeWidth={1.75} /></span><p>Daily focus,<br /><strong>all in one place.</strong></p></div>

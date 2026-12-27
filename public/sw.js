@@ -1,10 +1,10 @@
 /* LifeSync Service Worker — Safe Offline Shell (never caches OAuth, Supabase, or API calls) */
-const CACHE_NAME = 'lifesync-shell-v1'
+const CACHE_NAME = 'lifesync-shell-v2'
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon.svg',
+  '/favicon.png',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-512.png',

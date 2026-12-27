@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#141312</color>
-    <color name="colorPrimaryDark">#141312</color>
-    <color name="navigationColor">#141312</color>
-    <color name="backgroundColor">#141312</color>
-    <color name="ic_launcher_background">#141312</color>
+    <color name="colorPrimary">#f5b584</color>
+    <color name="colorPrimaryDark">#f29f81</color>
+    <color name="navigationColor">#f29081</color>
+    <color name="backgroundColor">#f9db88</color>
+    <color name="ic_launcher_background">#f5b584</color>
 </resources>
