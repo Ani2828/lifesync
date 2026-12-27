@@ -10,10 +10,11 @@ import {
   Sparkles,
   Sun,
   Type,
-  UserCheck,
+  Users,
 } from 'lucide-react'
 import { TEXT_SIZE_PRESETS, THEME_PRESETS, clampTextSize } from '../utils/themes'
 import { WORLD_META } from '../components/worlds/GrowingWorldCard'
+import AccountAuthCard from '../components/AccountAuthCard'
 import type { ThemePresetId, WorldThemeId } from '../types'
 
 const THEME_GROUPS: ('Editorial' | 'Funk & Playful' | 'Age & Comfort')[] = [
@@ -74,6 +75,9 @@ export default function SettingsPage({
           <SlidersHorizontal size={24} strokeWidth={1.7} />
         </span>
       </div>
+
+      {/* ACCOUNT & CLOUD SYNC */}
+      <AccountAuthCard onOpenFriends={() => setActive('Family & Friends')} />
 
       {/* TEXT SIZE CONTROL */}
       <article className="panel settings-card">
@@ -293,7 +297,7 @@ export default function SettingsPage({
 
           <div className="settings-action-row">
             <button type="button" className="health-secondary" onClick={() => setActive('Family & Friends')}>
-              <UserCheck size={14} /> Account & cloud sync <ArrowRight size={13} />
+              <Users size={14} /> Family &amp; Friends <ArrowRight size={13} />
             </button>
             <button type="button" className="settings-reset-btn" onClick={resetAppearance}>
               <RotateCcw size={13} /> Reset look & text size

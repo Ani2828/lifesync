@@ -74,11 +74,19 @@ async function authRequest(path: string, body: Record<string, unknown>) {
 export const signIn = (email: string, password: string) => authRequest('token?grant_type=password', { email, password })
 export const signUp = (email: string, password: string, username: string, displayName: string) => authRequest('signup', { email, password, data: { username, display_name: displayName } })
 
-/** Starts Supabase Google OAuth and returns to /friends so sync consent & profile load cleanly. */
+/** Starts Supabase Google OAuth and returns to /settings so sync consent & account status load cleanly. */
 export function startGoogleSignIn() {
   if (!isSupabaseConfigured()) throw new Error('Connect Supabase first to sign in with Google.')
-  const redirectTo = `${window.location.origin}/friends`
+  const redirectTo = `${window.location.origin}/settings`
   window.location.href = `${baseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`
+}
+
+export function hasOAuthError(): boolean {
+  try {
+    return Boolean(sessionStorage.getItem(oauthErrorKey))
+  } catch {
+    return false
+  }
 }
 
 export function consumeOAuthError(): string {

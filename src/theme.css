@@ -260,6 +260,8 @@ a:focus-visible {
 }
 
 .topbar {
+  position: relative;
+  z-index: 20;
   background: var(--surface-topbar);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(8px);
