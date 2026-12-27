@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LifeSync</string>
+    <string name="launcher_name">LifeSync</string>
+    <string name="shortcut_diary">Open Diary</string>
+    <string name="shortcut_vision">Vision Board</string>
+    <string name="asset_statements" translatable="false">[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "web", "site": "https://lifesync-ten-swart.vercel.app" } }]</string>
+</resources>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BellRing, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown,
-  Circle, Clock3, Droplets, Flame, Flower2, Heart, Home, Layers, Leaf, Menu, Plus, RefreshCw,
+  Circle, Clock3, Download, Droplets, Flame, Flower2, Heart, Home, Layers, Leaf, Menu, Plus, RefreshCw,
   Search, Sparkles, Sprout, Sun, Target, Trash2, Users, Wallet, X, Images,
   Pencil, ChartNoAxesCombined, Activity, Moon, Footprints, ImageUp,
 } from 'lucide-react'
@@ -26,6 +26,7 @@ import PinterestHubPage, { type PinterestInspiration } from './pages/PinterestHu
 import VisionBoardPage from './pages/VisionBoardPage'
 import JournalGrowthPage from './pages/JournalGrowthPage'
 import { useReminderAlerts } from './hooks/useReminderAlerts'
+import { usePwaInstall } from './hooks/usePwaInstall'
 import { PAGE_ROUTES, ROUTE_TO_PAGE, getToday, nextId, readSaved, saveLocal, toDateKey } from './utils/storage'
 import type {
   BookVerseBook,
@@ -405,6 +406,7 @@ function App() {
   const [reminders, setReminders] = useState<DailyReminder[]>(() => readSaved('lifesync-daily-reminders', []))
   useEffect(() => { saveLocal('lifesync-daily-reminders', reminders) }, [reminders])
   const { permission: alertPermission, enableAlerts, sendTestAlert, activeAlert, dismissAlert } = useReminderAlerts(tasks, reminders)
+  const { canPrompt: canInstallApp, install: installApp } = usePwaInstall()
   const addReminder = (titleText: string, remTime: string) => {
     setReminders(current =>
       [...current, { id: nextId(current), title: titleText, time: remTime, doneDate: '' }].sort((a, b) =>
@@ -690,7 +692,7 @@ function App() {
       <div className="workspace-label">YOUR SPACE</div>
       <nav className="navigation" aria-label="Main navigation">{navigation.map(item => { const Icon = item.icon; return <button key={item.name} className={`nav-item ${active === item.name ? 'active' : ''}`} aria-current={active === item.name ? 'page' : undefined} onClick={() => { setActive(item.name); setMenuOpen(false) }}><Icon size={18} strokeWidth={1.8} /><span>{item.name}</span>{item.name === 'Today' && <span className="nav-dot" />}</button> })}</nav>
       <div className="sidebar-note"><span className="note-flower"><Target size={16} strokeWidth={1.75} /></span><p>Daily focus,<br /><strong>all in one place.</strong></p></div>
-      <div className="sidebar-bottom"><button type="button" className="profile profile-button" onClick={() => { setActive('Family & Friends'); setMenuOpen(false) }} aria-label={accountSession ? `Account settings for ${accountName}` : 'Sign in with Google or email'}><div className="avatar">{accountInitial}</div><div><strong>{accountName}</strong><small>{accountSublabel}</small></div><ChevronDown size={15} /></button></div>
+      <div className="sidebar-bottom">{canInstallApp && <button type="button" className="install-app-btn" onClick={() => void installApp()}><Download size={14} /><span>Install LifeSync app</span></button>}<button type="button" className="profile profile-button" onClick={() => { setActive('Family & Friends'); setMenuOpen(false) }} aria-label={accountSession ? `Account settings for ${accountName}` : 'Sign in with Google or email'}><div className="avatar">{accountInitial}</div><div><strong>{accountName}</strong><small>{accountSublabel}</small></div><ChevronDown size={15} /></button></div>
     </aside>
 
     <main id="main-content" className="main-content" tabIndex={-1}>

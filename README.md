@@ -29,6 +29,16 @@ Only the public anon/publishable key belongs in `VITE_SUPABASE_ANON_KEY`; never 
 - Add a SPA fallback rewrite to `index.html` so React Router URLs (`/plans`, `/worlds`, `/health`, etc.) work on direct refresh.
 - Host `pinterest-server.mjs` routes as secure server functions with production `PINTEREST_REDIRECT_URI` and `LIFESYNC_APP_ORIGIN` if you enable Pinterest OAuth in production.
 
+## Android App (Installable PWA & TWA APK)
+
+LifeSync ships with full Android installability (`public/manifest.webmanifest`, offline-safe `public/sw.js`, PNG app icons, maskable icon, and `public/.well-known/assetlinks.json`):
+
+1. **Instant install from Chrome (zero setup, auto-updates):** Open `https://lifesync-ten-swart.vercel.app` in Chrome on Android, tap the **Install LifeSync app** button (or Chrome menu `⋮` → **Install app / Add to Home screen**). Launches fullscreen with Google Sign-In, cloud sync, shortcuts, and offline app-shell caching.
+2. **Native Android APK (`android/`):** A clean Trusted Web Activity (TWA) project (`app.vercel.lifesync.twa`) using `androidbrowserhelper` so Google OAuth uses Chrome Custom Tabs (avoiding `403 disallowed_useragent` WebView errors) and auto-updates from Vercel.
+   - Generate your own signing keystore outside Git (never commit `*.jks` or passwords).
+   - Set `LIFESYNC_KEYSTORE`, `LIFESYNC_KEYSTORE_PASSWORD`, `LIFESYNC_KEY_ALIAS`, and `LIFESYNC_KEY_PASSWORD` in your shell, then run `gradle assembleRelease` inside `android/`.
+   - Copy the keystore's public SHA-256 fingerprint into `public/.well-known/assetlinks.json` and deploy so Android hides the browser bar.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

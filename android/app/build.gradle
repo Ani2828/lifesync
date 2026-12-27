@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.vercel.lifesync.twa'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "app.vercel.lifesync.twa"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+
+        manifestPlaceholders = [
+            hostName: "lifesync-ten-swart.vercel.app",
+            defaultUrl: "https://lifesync-ten-swart.vercel.app/",
+            launcherName: "LifeSync",
+            assetStatements: '[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "web", "site": "https://lifesync-ten-swart.vercel.app" } }]'
+        ]
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("LIFESYNC_KEYSTORE")
+            def ksPass = System.getenv("LIFESYNC_KEYSTORE_PASSWORD")
+            if (ksPath && ksPass) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias System.getenv("LIFESYNC_KEY_ALIAS") ?: "lifesync"
+                keyPassword System.getenv("LIFESYNC_KEY_PASSWORD") ?: ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (System.getenv("LIFESYNC_KEYSTORE") && System.getenv("LIFESYNC_KEYSTORE_PASSWORD")) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
