@@ -104,7 +104,7 @@ export type GoalStep = { id: number; title: string; done: boolean }
 export type GoalPlan = { id: number; title: string; area: string; targetDate: string; steps: GoalStep[] }
 export type VisionCard = { id: number; title: string; area: string; note: string; symbol: string }
 
-export type WorldThemeId = 'lotus' | 'anime' | 'garage'
+export type WorldThemeId = 'dressup' | 'creatures' | 'lotus' | 'anime' | 'garage'
 export type ThemePresetId =
   | 'crimson'
   | 'espresso'

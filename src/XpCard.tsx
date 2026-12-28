@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Award, Flower2, Leaf, Sprout } from 'lucide-react'
 import ProgressRing from './components/visuals/ProgressRing'
+import { getLeagueForLevel } from './utils/tokenEconomy'
 import './XpCard.css'
 
 type Props = {
@@ -57,6 +58,7 @@ export default function XpCard(props: Props) {
 
   const level = Math.floor(xp / 100) + 1
   const inLevel = xp % 100
+  const league = getLeagueForLevel(level)
   const LevelIcon = [Sprout, Leaf, Flower2, Award][Math.min(level - 1, 3)]
 
   return (
@@ -77,12 +79,17 @@ export default function XpCard(props: Props) {
       <div className="xp-body">
         <div className="xp-row">
           <strong>Level {level}</strong>
-          <span className="tabular">{xp} XP</span>
+          <span
+            className="xp-league-pill"
+            style={{ color: league.color, borderColor: league.color }}
+          >
+            {league.name}
+          </span>
         </div>
         <div className="xp-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={inLevel}>
           <div style={{ width: `${inLevel}%` }} />
         </div>
-        <small className="tabular">{100 - inLevel} XP to Level {level + 1}</small>
+        <small className="tabular">{xp} XP · {100 - inLevel} to Lv {level + 1}</small>
       </div>
       {gain > 0 && (
         <div className="xp-burst tabular" role="status">

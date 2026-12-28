@@ -9,7 +9,21 @@ import {
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import ConnectionsPage from './ConnectionsPage'
 import { OfflineBanner } from './AppStates'
-import { getUserDisplayLabel, hasDeclinedSyncConsent, hasOAuthError, hasSyncConsent, isSupabaseConfigured, readSession, subscribeSyncStatus, type LifeSyncSession, type SyncState } from './lib/supabase'
+import {
+  databaseRequest,
+  getUserDisplayLabel,
+  hasDeclinedSyncConsent,
+  hasOAuthError,
+  hasSyncConsent,
+  isSupabaseConfigured,
+  readSession,
+  respondToFriendRequest,
+  subscribeSyncStatus,
+  type FriendRequest,
+  type LifeSyncProfile,
+  type LifeSyncSession,
+  type SyncState,
+} from './lib/supabase'
 import ProgressRing from './components/visuals/ProgressRing'
 import WaterGlass from './components/visuals/WaterGlass'
 import SavingsJar from './components/visuals/SavingsJar'
@@ -27,6 +41,14 @@ import {
 } from './components/visuals/AnnualTrackersHub'
 import RangeFilter, { type ChartRange } from './components/visuals/RangeFilter'
 import GrowingWorldCard from './components/worlds/GrowingWorldCard'
+import LevelUpCelebration, { type CelebrationEvent } from './components/worlds/LevelUpCelebration'
+import WorldOnboardingModal from './components/worlds/WorldOnboardingModal'
+import {
+  CELEBRATED_KEY,
+  WORLD_CHOSEN_KEY,
+  getLeagueForLevel,
+  getLevelFromXp,
+} from './utils/tokenEconomy'
 import MobileBottomNav from './components/MobileBottomNav'
 import PlansPage from './pages/PlansPage'
 import AnalyticsPage from './pages/AnalyticsPage'
@@ -510,12 +532,34 @@ function App() {
     }
   }, [location.search, navigate])
   const [worldTheme, setWorldTheme] = useState<WorldThemeId>(() => {
-    const saved = readSaved<string>('lifesync-world-theme', 'lotus')
-    return saved === 'anime' || saved === 'garage' || saved === 'lotus' ? saved : 'lotus'
+    const saved = readSaved<string>('lifesync-world-theme', 'dressup')
+    return saved === 'dressup' || saved === 'creatures' || saved === 'anime' || saved === 'garage' || saved === 'lotus'
+      ? saved
+      : 'dressup'
   })
+  const [worldChooserOpen, setWorldChooserOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(WORLD_CHOSEN_KEY) !== 'true'
+    } catch {
+      return false
+    }
+  })
+  const selectWorld = (next: WorldThemeId) => {
+    setWorldTheme(next)
+    saveLocal('lifesync-world-theme', next)
+    try {
+      localStorage.setItem(WORLD_CHOSEN_KEY, 'true')
+    } catch {
+      /* ignore */
+    }
+    setWorldChooserOpen(false)
+  }
   useEffect(() => {
     saveLocal('lifesync-world-theme', worldTheme)
+    document.documentElement.dataset.worldTheme = worldTheme
   }, [worldTheme])
+  const [celebration, setCelebration] = useState<CelebrationEvent | null>(null)
+  const [friendAlerts, setFriendAlerts] = useState<Array<FriendRequest & { profile?: LifeSyncProfile }>>([])
   const [tasks, setTasks] = useState<Task[]>(() => readSaved('lifesync-tasks', initialTasks))
   const [reminders, setReminders] = useState<DailyReminder[]>(() => readSaved('lifesync-daily-reminders', []))
   useEffect(() => { saveLocal('lifesync-daily-reminders', reminders) }, [reminders])
@@ -636,6 +680,75 @@ function App() {
       window.removeEventListener('mousedown', onPointerDown)
     }
   }, [notifOpen])
+  useEffect(() => {
+    const level = getLevelFromXp(totalXp)
+    const league = getLeagueForLevel(level)
+    try {
+      const raw = localStorage.getItem(CELEBRATED_KEY)
+      if (!raw) {
+        localStorage.setItem(CELEBRATED_KEY, JSON.stringify({ level, leagueId: league.id }))
+        return
+      }
+      const prev = JSON.parse(raw) as { level?: number; leagueId?: string }
+      const prevLevel = prev.level ?? 1
+      const prevLeagueId = prev.leagueId ?? 'bronze'
+      if (level > prevLevel) {
+        const promotedLeague = league.id !== prevLeagueId
+        localStorage.setItem(CELEBRATED_KEY, JSON.stringify({ level, leagueId: league.id }))
+        queueMicrotask(() =>
+          setCelebration({
+            kind: promotedLeague ? 'league' : 'level',
+            level,
+            league,
+            bonusTokens: (level - prevLevel) * 50,
+          }),
+        )
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [totalXp])
+  useEffect(() => {
+    const uid = accountSession?.user.id
+    if (!uid || !isSupabaseConfigured()) {
+      queueMicrotask(() => setFriendAlerts([]))
+      return
+    }
+    let active = true
+    const loadFriendAlerts = async () => {
+      try {
+        const rows = await databaseRequest<FriendRequest[]>(
+          `friend_requests?recipient_id=eq.${uid}&status=eq.pending&select=id,sender_id,recipient_id,status,created_at&order=created_at.desc`,
+        )
+        const senderIds = [...new Set(rows.map(r => r.sender_id))]
+        const profiles = senderIds.length
+          ? await databaseRequest<LifeSyncProfile[]>(
+              `profiles?id=in.(${senderIds.join(',')})&select=id,username,display_name`,
+            )
+          : []
+        if (!active) return
+        setFriendAlerts(
+          rows.map(req => ({ ...req, profile: profiles.find(p => p.id === req.sender_id) })),
+        )
+      } catch {
+        /* ignore offline/transient errors */
+      }
+    }
+    void loadFriendAlerts()
+    const timer = window.setInterval(() => void loadFriendAlerts(), 30_000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [accountSession?.user.id])
+  const answerFriendAlert = async (reqId: string, response: 'accepted' | 'declined') => {
+    try {
+      await respondToFriendRequest(reqId, response)
+      setFriendAlerts(prev => prev.filter(item => item.id !== reqId))
+    } catch {
+      /* handled on Friends page */
+    }
+  }
   const [undoItem, setUndoItem] = useState<
     | { kind: 'task'; item: Task; index: number }
     | { kind: 'habit'; item: Habit; index: number }
@@ -864,7 +977,8 @@ function App() {
 
   const pendingTasksToday = todayTasks.filter(task => !task.done)
   const pendingRemindersToday = reminders.filter(item => item.doneDate !== today)
-  const notifCount = pendingTasksToday.length + pendingRemindersToday.length
+  const notifCount = pendingTasksToday.length + pendingRemindersToday.length + friendAlerts.length
+  const totalNotifications = notifCount
   const searchNeedle = searchQuery.trim().toLowerCase()
   const matchedPages = navigation.filter(item => !searchNeedle || item.name.toLowerCase().includes(searchNeedle))
   const matchedTasks = searchNeedle ? tasks.filter(task => task.title.toLowerCase().includes(searchNeedle)).slice(0, 6) : []
@@ -895,7 +1009,7 @@ function App() {
     </aside>
 
     <main id="main-content" className="main-content" tabIndex={-1}>
-      <header className="topbar"><button type="button" className="menu-button" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><div className="breadcrumb">My space <span>/</span> <strong>{active}</strong></div><div className="top-actions"><div className="preset-picker" role="group" aria-label="Quick color themes">{THEME_PRESETS.filter((item, idx) => idx < 5 || item.id === preset).map(item => <button key={item.id} type="button" className={`preset-swatch ${preset === item.id ? 'is-active' : ''}`} style={{ background: item.swatch }} title={item.name} aria-label={`${item.name} theme`} aria-pressed={preset === item.id} onClick={() => setPreset(item.id)} />)}<button type="button" className="preset-more-btn" title="Settings" aria-label="All themes and text size settings" onClick={() => setActive('Settings')}><SlidersHorizontal size={12} strokeWidth={2.2} /></button></div><button type="button" className="theme-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}<span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span></button><button type="button" className="icon-button" aria-label="Search (Ctrl+K)" onClick={() => { setNotifOpen(false); setSearchOpen(true) }}><Search size={18} /></button><div className="notif-wrap"><button type="button" className="icon-button notification-button" aria-label={`Notifications (${notifCount} pending today)`} aria-expanded={notifOpen} onClick={() => { setSearchOpen(false); setNotifOpen(open => !open) }}><Bell size={18} />{notifCount > 0 && <i />}</button>{notifOpen && <div className="notif-popover" role="region" aria-label="Today's notifications"><div className="notif-head"><strong>Today ({notifCount})</strong><button type="button" aria-label="Close notifications" onClick={() => setNotifOpen(false)}><X size={14} /></button></div>{notifCount === 0 ? <p className="notif-empty">No notifications</p> : <div className="notif-list">{pendingTasksToday.slice(0, 4).map(task => <button key={`nt-${task.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Today') }}><span>{task.title}</span><small>{task.time} · Task</small></button>)}{pendingRemindersToday.slice(0, 4).map(rem => <button key={`nr-${rem.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Calendar & Reminders') }}><span>{rem.title}</span><small>{rem.time} · Reminder</small></button>)}</div>}</div>}</div><button type="button" className="top-avatar" onClick={() => setActive('Settings')} title={accountName} aria-label={accountSession ? `Account settings: ${accountName}` : 'Sign in in Settings'} style={{ border: 0, cursor: 'pointer' }}>{accountInitial}</button></div></header>
+      <header className="topbar"><button type="button" className="menu-button" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={20} /></button><div className="breadcrumb">My space <span>/</span> <strong>{active}</strong></div><div className="top-actions"><div className="preset-picker" role="group" aria-label="Quick color themes">{THEME_PRESETS.filter((item, idx) => idx < 5 || item.id === preset).map(item => <button key={item.id} type="button" className={`preset-swatch ${preset === item.id ? 'is-active' : ''}`} style={{ background: item.swatch }} title={item.name} aria-label={`${item.name} theme`} aria-pressed={preset === item.id} onClick={() => setPreset(item.id)} />)}<button type="button" className="preset-more-btn" title="Settings" aria-label="All themes and text size settings" onClick={() => setActive('Settings')}><SlidersHorizontal size={12} strokeWidth={2.2} /></button></div><button type="button" className="theme-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} aria-pressed={theme === 'dark'}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}<span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span></button><button type="button" className="icon-button" aria-label="Search (Ctrl+K)" onClick={() => { setNotifOpen(false); setSearchOpen(true) }}><Search size={18} /></button><div className="notif-wrap"><button type="button" className="icon-button notification-button" aria-label={`Notifications (${totalNotifications} pending)`} aria-expanded={notifOpen} onClick={() => { setSearchOpen(false); setNotifOpen(open => !open) }}><Bell size={18} />{totalNotifications > 0 && <i />}</button>{notifOpen && <div className="notif-popover" role="region" aria-label="Notifications"><div className="notif-head"><strong>Alerts ({totalNotifications})</strong><button type="button" aria-label="Close notifications" onClick={() => setNotifOpen(false)}><X size={14} /></button></div>{totalNotifications === 0 ? <p className="notif-empty">No notifications</p> : <div className="notif-list">{friendAlerts.map(req => <div key={`fr-${req.id}`} className="notif-friend-row"><button type="button" className="notif-friend-info" onClick={() => { setNotifOpen(false); setActive('Family & Friends') }}><span>{req.profile?.display_name || `@${req.profile?.username || 'member'}`}</span><small>Friend request</small></button><div className="notif-friend-actions"><button type="button" className="notif-fr-accept" onClick={() => void answerFriendAlert(req.id, 'accepted')}>Accept</button><button type="button" className="notif-fr-decline" aria-label="Decline friend request" onClick={() => void answerFriendAlert(req.id, 'declined')}>×</button></div></div>)}{pendingTasksToday.slice(0, 4).map(task => <button key={`nt-${task.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Today') }}><span>{task.title}</span><small>{task.time} · Task</small></button>)}{pendingRemindersToday.slice(0, 4).map(rem => <button key={`nr-${rem.id}`} type="button" className="notif-item" onClick={() => { setNotifOpen(false); setActive('Calendar & Reminders') }}><span>{rem.title}</span><small>{rem.time} · Reminder</small></button>)}</div>}</div>}</div><button type="button" className="top-avatar" onClick={() => setActive('Settings')} title={accountName} aria-label={accountSession ? `Account settings: ${accountName}` : 'Sign in in Settings'} style={{ border: 0, cursor: 'pointer' }}>{accountInitial}</button></div></header>
       <OfflineBanner />
       <XpCard tasks={tasks} habits={habits} onXpChange={setTotalXp} />
       <div className="dashboard">
@@ -929,10 +1043,12 @@ function App() {
 
                 <GrowingWorldCard
                   worldTheme={worldTheme}
-                  onSelectWorld={setWorldTheme}
+                  onSelectWorld={selectWorld}
                   totalXp={totalXp}
                   habitsDone={doneHabits}
                   habitsTotal={habits.length}
+                  onOpenWorlds={() => setActive('XP Worlds')}
+                  onOpenSwitcher={() => setWorldChooserOpen(true)}
                 />
 
                 <section className="panel habits-panel"><div className="panel-heading"><div><span className="section-kicker">HABITS</span><h3>Daily habits</h3></div><div className="habit-heading-actions"><button type="button" className="add-button" onClick={openAddHabit} aria-label="Add a habit"><Plus size={18} /></button><div className="habit-summary"><span className="habit-summary-flower"><Flower2 size={18} strokeWidth={1.75} /></span><strong>{doneHabits}<small> / {habits.length}</small></strong></div></div></div><div className="habit-list">{habits.length === 0 && <div className="empty-habits"><span className="empty-icon-badge"><Sprout size={18} strokeWidth={1.75} /></span><p>No habits yet</p><button type="button" className="text-link" onClick={openAddHabit}><Plus size={14} /> Add habit</button></div>}{habits.map(habit => { const isComplete = habit.completedDates.includes(today); const currentStreak = streak(habit); return <div key={habit.id} className={`habit-item ${isComplete ? 'habit-complete' : ''}`}><button type="button" className="habit-toggle" onClick={() => toggleHabit(habit.id)} aria-pressed={isComplete}><span className="habit-check">{isComplete ? <Check size={15} /> : <span />}</span><span className="habit-details"><strong>{habit.name}</strong>{habit.description && <small>{habit.description}</small>}</span><span className="habit-week">{Array.from({ length: 7 }, (_, index) => { const d = new Date(); d.setDate(d.getDate() - 6 + index); return <i key={index} className={habit.completedDates.includes(toDateKey(d)) ? 'week-complete' : ''} /> })}</span><span className="habit-streak"><Flame size={14} /> {currentStreak}d</span><span className="habit-today">{isComplete ? 'Done' : 'Mark done'}</span></button><div className="habit-actions"><button type="button" onClick={() => openEditHabit(habit)} aria-label={`Edit habit ${habit.name}`}><Pencil size={14} /></button><button type="button" onClick={() => deleteHabit(habit.id)} aria-label={`Delete habit ${habit.name}`}><Trash2 size={14} /></button></div></div> })}</div></section>
@@ -981,7 +1097,7 @@ function App() {
           <Route path="/journal" element={<JournalGrowthPage mood={mood} setActive={setActive} />} />
           <Route path="/friends" element={<ConnectionsPage setActive={setActive} />} />
           <Route path="/pinterest" element={<PinterestHubPage setActive={setActive} />} />
-          <Route path="/worlds" element={<WorldsPage worldTheme={worldTheme} onSelectWorld={setWorldTheme} totalXp={totalXp} habitsDone={doneHabits} habitsTotal={habits.length} />} />
+          <Route path="/worlds" element={<WorldsPage worldTheme={worldTheme} onSelectWorld={selectWorld} totalXp={totalXp} habitsDone={doneHabits} habitsTotal={habits.length} />} />
           <Route path="/analytics" element={<AnalyticsPage tasks={tasks} habits={habits} movement={todayWellness.movement} wellnessLogs={wellnessLogs} entries={readSaved('lifesync-money-entries', [])} books={readSaved('lifesync-library-books', [])} readingLogs={readingLogs} moodHistory={moodHistory} todayKey={today} todayMood={mood} onToggleHabitDate={toggleHabitDate} onSetMoodForDate={setMoodForDate} />} />
           <Route
             path="/settings"
@@ -1039,6 +1155,17 @@ function App() {
     {modalOpen && <div className="modal-backdrop" onClick={event => { if (event.target === event.currentTarget) setModalOpen(false) }}><form className="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" onSubmit={saveTask} noValidate><div className="modal-heading"><div><span className="section-kicker">TASK</span><h2 id="task-modal-title">{editingId !== null ? 'Edit task' : 'New task'}</h2></div><button type="button" aria-label="Close" onClick={() => setModalOpen(false)}><X size={19} /></button></div><label>Title<input value={title} onChange={event => { setTitle(event.target.value); if (taskError) setTaskError('') }} placeholder="Task title" maxLength={100} autoFocus /></label><div className="modal-fields"><label>Date<input type="date" value={date} onChange={event => { setDate(event.target.value); if (taskError) setTaskError('') }} /></label><label>Time<input type="time" value={time} onChange={event => { setTime(event.target.value); if (taskError) setTaskError('') }} /></label></div><label>Priority<select value={priority} onChange={event => setPriority(event.target.value as Task['priority'])}><option value="Low">Low</option><option value="Medium">Medium</option><option value="High">High</option></select></label>{taskError && <p className="modal-error" role="alert">{taskError}</p>}<div className="modal-buttons"><button type="button" className="cancel-button" onClick={() => setModalOpen(false)}>Cancel</button><button type="submit" className="save-button">{editingId !== null ? 'Save changes' : 'Add task'} <ArrowRight size={15} /></button></div></form></div>}
     {habitModalOpen && <div className="modal-backdrop" onClick={event => { if (event.target === event.currentTarget) setHabitModalOpen(false) }}><form className="task-modal" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title" onSubmit={saveHabit} noValidate><div className="modal-heading"><div><span className="section-kicker">HABIT</span><h2 id="habit-modal-title">{editingHabitId !== null ? 'Edit habit' : 'New habit'}</h2></div><button type="button" aria-label="Close" onClick={() => setHabitModalOpen(false)}><X size={19} /></button></div><label>Name<input value={habitName} onChange={event => { setHabitName(event.target.value); if (habitError) setHabitError('') }} placeholder="Habit name" maxLength={60} autoFocus /></label><label>Note (optional)<input value={habitDescription} onChange={event => setHabitDescription(event.target.value)} placeholder="Optional note" maxLength={100} /></label>{habitError && <p className="modal-error" role="alert">{habitError}</p>}<div className="modal-buttons"><button type="button" className="cancel-button" onClick={() => setHabitModalOpen(false)}>Cancel</button><button type="submit" className="save-button">{editingHabitId !== null ? 'Save changes' : 'Add habit'} <ArrowRight size={15} /></button></div></form></div>}
     {searchOpen && <div className="modal-backdrop" onClick={event => { if (event.target === event.currentTarget) setSearchOpen(false) }}><div className="task-modal search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-title"><div className="modal-heading"><div><span className="section-kicker">SEARCH</span><h2 id="search-modal-title">Pages &amp; tasks</h2></div><button type="button" aria-label="Close search" onClick={() => setSearchOpen(false)}><X size={19} /></button></div><input type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search…" aria-label="Search pages and tasks" autoFocus /><div className="search-results"><span className="section-kicker">PAGES</span>{matchedPages.length === 0 ? <p className="notif-empty">No matches</p> : matchedPages.map(item => { const Icon = item.icon; return <button key={item.name} type="button" className="search-result-row" onClick={() => { setActive(item.name); setSearchOpen(false); setSearchQuery('') }}><Icon size={15} strokeWidth={1.75} /><span>{item.name}</span><ArrowRight size={13} /></button> })}{matchedTasks.length > 0 && <><span className="section-kicker" style={{ marginTop: 8 }}>TASKS</span>{matchedTasks.map(task => <button key={task.id} type="button" className="search-result-row" onClick={() => { setActive('Plans'); setSearchOpen(false); setSearchQuery('') }}><CheckCircle2 size={15} strokeWidth={1.75} /><span>{task.title}</span><small>{task.date}</small></button>)}</>}</div></div></div>}
+    {worldChooserOpen && (
+      <WorldOnboardingModal
+        currentWorld={worldTheme}
+        allowClose={readSaved<boolean>(WORLD_CHOSEN_KEY, false) === true}
+        onSelect={selectWorld}
+        onClose={() => setWorldChooserOpen(false)}
+      />
+    )}
+    {celebration && (
+      <LevelUpCelebration event={celebration} onClose={() => setCelebration(null)} />
+    )}
   </div>
 }
 
