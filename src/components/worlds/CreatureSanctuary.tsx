@@ -109,61 +109,79 @@ export default function CreatureSanctuary({
     }
   }
 
+  const HABITAT_PLACEMENTS: Record<string, { left: string; bottom: string; size: string }> = {
+    'cr-bg-meadow': { left: '38%', bottom: '18%', size: '44%' },
+    'cr-bg-crystal': { left: '28%', bottom: '14%', size: '43%' },
+  }
+  const placement = HABITAT_PLACEMENTS[activeHabitat.id] ?? HABITAT_PLACEMENTS['cr-bg-meadow']
+
   return (
     <div className="ls-world-shell is-creatures">
-      <div
-        className="ls-3d-stage"
-        onMouseMove={handleMove}
-        onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-        style={{
-          ['--tilt-rx' as string]: `${tilt.rx.toFixed(2)}deg`,
-          ['--tilt-ry' as string]: `${tilt.ry.toFixed(2)}deg`,
-          ['--cr-color' as string]: activeCreature.color,
-        }}
-      >
-        <img
-          src={activeHabitat.image}
-          alt={activeHabitat.name}
-          className="ls-stage-bg"
-          loading="lazy"
-        />
-        <div className="ls-stage-vignette" aria-hidden="true" />
-        <div className="ls-stage-sparkles" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-
-        <div className="ls-stage-top-hud">
-          <span className="ls-hud-pill">
-            <Sparkles size={12} /> {activeHabitat.name}
-          </span>
-          <span className="ls-hud-pill is-coin tabular">
-            <Coins size={12} /> {balance.toLocaleString()}
-          </span>
-        </div>
-
-        <div className={`ls-stage-creature-wrap is-stage-${stats.stage}`}>
-          {stats.stage >= 2 && <span className="ls-evo-aura" aria-hidden="true" />}
+      <div className="ls-stage-column">
+        <div
+          className="ls-3d-stage"
+          onMouseMove={handleMove}
+          onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+          style={{
+            ['--tilt-rx' as string]: `${tilt.rx.toFixed(2)}deg`,
+            ['--tilt-ry' as string]: `${tilt.ry.toFixed(2)}deg`,
+            ['--cr-color' as string]: activeCreature.color,
+            ['--actor-left' as string]: placement.left,
+            ['--actor-bottom' as string]: placement.bottom,
+            ['--actor-size' as string]: placement.size,
+          }}
+        >
           <img
-            key={hatching ? 'egg' : activeCreature.id}
-            src={hatching ? '/worlds/creature-egg.webp' : activeCreature.image}
-            alt={hatching ? 'Hatching mystery egg' : evolvedName}
-            className={`ls-stage-creature ${hatching ? 'is-shaking' : ''}`}
+            src={activeHabitat.image}
+            alt={activeHabitat.name}
+            className="ls-stage-bg"
+            loading="lazy"
           />
-          <span className="ls-model-shadow" aria-hidden="true" />
+          <div className="ls-stage-vignette" aria-hidden="true" />
+          <div className="ls-stage-sparkles" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+
+          <div className="ls-stage-top-hud">
+            <span className="ls-hud-pill">
+              <Sparkles size={12} /> {activeHabitat.name}
+            </span>
+            <span className="ls-hud-pill is-coin tabular">
+              <Coins size={12} /> {balance.toLocaleString()}
+            </span>
+          </div>
+
+          <div className={`ls-stage-creature-wrap is-stage-${stats.stage}`}>
+            {stats.stage >= 2 && <span className="ls-evo-aura" aria-hidden="true" />}
+            <span className="ls-ground-shadow-wide is-creature" aria-hidden="true" />
+            <span className="ls-ground-shadow-core is-creature" aria-hidden="true" />
+            <img
+              key={hatching ? 'egg' : activeCreature.id}
+              src={hatching ? '/worlds/creature-egg.webp' : activeCreature.image}
+              alt={hatching ? 'Hatching mystery egg' : evolvedName}
+              className={`ls-stage-creature ${hatching ? 'is-shaking' : ''}`}
+            />
+          </div>
+
+          {toast && (
+            <div className="ls-stage-toast" role="status">
+              {toast}
+            </div>
+          )}
         </div>
 
-        <div className="ls-stage-bottom-hud">
-          <div className="ls-look-title">
+        <div className="ls-stage-dock">
+          <div className="ls-dock-title">
             <small>
               {activeCreature.element.toUpperCase()} · STAGE {stageRoman}
             </small>
             <strong>{evolvedName}</strong>
           </div>
-          <div className="ls-bond-box">
+          <div className="ls-bond-box is-dock">
             <div className="ls-bond-meta tabular">
               <span>
                 <Heart size={11} /> Bond
@@ -175,12 +193,6 @@ export default function CreatureSanctuary({
             </div>
           </div>
         </div>
-
-        {toast && (
-          <div className="ls-stage-toast" role="status">
-            {toast}
-          </div>
-        )}
       </div>
 
       {/* Sanctuary Care Actions + Store */}

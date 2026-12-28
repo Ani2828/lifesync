@@ -24,6 +24,20 @@ try {
     savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : prefersDark ? 'dark' : 'light'
   const savedPreset = localStorage.getItem('ls-theme-preset')
   document.documentElement.dataset.preset = isThemePresetId(savedPreset) ? savedPreset : 'crimson'
+  const rawWorld = localStorage.getItem('lifesync-world-theme')
+  let parsedWorld = 'dressup'
+  if (rawWorld) {
+    try {
+      const val = JSON.parse(rawWorld)
+      if (typeof val === 'string') parsedWorld = val
+    } catch {
+      parsedWorld = rawWorld.replace(/^"|"$/g, '')
+    }
+  }
+  document.documentElement.dataset.worldTheme =
+    parsedWorld === 'dressup' || parsedWorld === 'creatures' || parsedWorld === 'anime' || parsedWorld === 'garage' || parsedWorld === 'lotus'
+      ? parsedWorld
+      : 'dressup'
   const savedSize = clampTextSize(localStorage.getItem('ls-text-size') ?? 100)
   document.documentElement.style.setProperty('--ls-text-scale', String(savedSize / 100))
   document.documentElement.dataset.textScaled = savedSize === 100 ? 'false' : 'true'
@@ -33,6 +47,7 @@ try {
 } catch {
   document.documentElement.dataset.theme = 'light'
   document.documentElement.dataset.preset = 'crimson'
+  document.documentElement.dataset.worldTheme = 'dressup'
   document.documentElement.style.setProperty('--ls-text-scale', '1')
 }
 

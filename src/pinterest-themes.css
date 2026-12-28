@@ -549,8 +549,8 @@
   font-size: calc(20px * var(--ls-text-scale, 1));
 }
 
-.xp-card .xp-row span {
-  color: var(--red-deep);
+.xp-card.xp-card-inline {
+  margin: 0 0 16px;
 }
 
 .xp-card small {
@@ -1866,3 +1866,422 @@ body {
   }
 }
 
+/* ============================================================================
+   FULL-APP WORLD THEMES — Real Pexels Wallpapers + Frosted Glass Chrome
+   Selecting any world (Anime, Dress-Up, Creatures, Car Garage, Lotus Garden)
+   immediately transforms the entire app backdrop, palette, cards & accents.
+   ============================================================================ */
+
+/* World Accent & Glass Palette Tokens */
+:root[data-world-theme='anime'] {
+  --world-wallpaper: url('/wallpapers/anime-day.webp');
+  --world-accent: #c2255c;
+  --world-accent-soft: rgba(194, 37, 92, 0.14);
+  --world-scrim-light: rgba(255, 246, 248, 0.42);
+  --world-scrim-dark: rgba(10, 12, 24, 0.5);
+  --red: #c2255c;
+  --red-deep: #9c1a49;
+  --red-soft: rgba(194, 37, 92, 0.13);
+  --red-border: rgba(194, 37, 92, 0.34);
+  --yellow: #d97706;
+  --yellow-deep: #92400e;
+  --yellow-soft: rgba(217, 119, 6, 0.14);
+  --yellow-border: rgba(217, 119, 6, 0.32);
+}
+
+:root[data-theme='dark'][data-world-theme='anime'] {
+  --world-wallpaper: url('/wallpapers/anime-night.webp');
+  --world-accent: #fb7185;
+  --world-accent-soft: rgba(251, 113, 133, 0.18);
+  --red: #fb7185;
+  --red-deep: #fda4af;
+  --red-soft: rgba(251, 113, 133, 0.18);
+  --red-border: rgba(251, 113, 133, 0.38);
+  --yellow: #fbbf24;
+  --yellow-deep: #fde68a;
+  --yellow-soft: rgba(251, 191, 36, 0.16);
+  --yellow-border: rgba(251, 191, 36, 0.34);
+}
+
+:root[data-world-theme='dressup'] {
+  --world-wallpaper: url('/wallpapers/dressup.webp');
+  --world-accent: #be185d;
+  --world-accent-soft: rgba(190, 24, 93, 0.12);
+  --world-scrim-light: rgba(253, 247, 250, 0.48);
+  --world-scrim-dark: rgba(18, 12, 20, 0.58);
+  --red: #be185d;
+  --red-deep: #9d174d;
+  --red-soft: rgba(190, 24, 93, 0.12);
+  --red-border: rgba(190, 24, 93, 0.32);
+  --yellow: #c28b42;
+  --yellow-deep: #7a541d;
+  --yellow-soft: rgba(194, 139, 66, 0.14);
+  --yellow-border: rgba(194, 139, 66, 0.3);
+}
+
+:root[data-theme='dark'][data-world-theme='dressup'] {
+  --world-accent: #f472b6;
+  --world-accent-soft: rgba(244, 114, 182, 0.18);
+  --red: #f472b6;
+  --red-deep: #f9a8d4;
+  --red-soft: rgba(244, 114, 182, 0.17);
+  --red-border: rgba(244, 114, 182, 0.36);
+  --yellow: #e5b869;
+  --yellow-deep: #f5d79b;
+}
+
+:root[data-world-theme='creatures'] {
+  --world-wallpaper: url('/wallpapers/creatures.webp');
+  --world-accent: #0f766e;
+  --world-accent-soft: rgba(15, 118, 110, 0.14);
+  --world-scrim-light: rgba(238, 248, 244, 0.48);
+  --world-scrim-dark: rgba(8, 16, 14, 0.52);
+  --red: #0f766e;
+  --red-deep: #115e59;
+  --red-soft: rgba(15, 118, 110, 0.14);
+  --red-border: rgba(15, 118, 110, 0.34);
+  --yellow: #ca8a04;
+  --yellow-deep: #854d0e;
+  --yellow-soft: rgba(202, 138, 4, 0.14);
+  --yellow-border: rgba(202, 138, 4, 0.34);
+}
+
+:root[data-theme='dark'][data-world-theme='creatures'] {
+  --world-accent: #2dd4bf;
+  --world-accent-soft: rgba(45, 212, 191, 0.18);
+  --red: #2dd4bf;
+  --red-deep: #99f6e4;
+  --red-soft: rgba(45, 212, 191, 0.17);
+  --red-border: rgba(45, 212, 191, 0.38);
+  --yellow: #eab308;
+  --yellow-deep: #fde047;
+}
+
+:root[data-world-theme='garage'] {
+  --world-wallpaper: url('/wallpapers/garage.webp');
+  --world-accent: #dc2626;
+  --world-accent-soft: rgba(220, 38, 38, 0.14);
+  --world-scrim-light: rgba(244, 243, 241, 0.56);
+  --world-scrim-dark: rgba(9, 9, 12, 0.52);
+  --red: #dc2626;
+  --red-deep: #991b1b;
+  --red-soft: rgba(220, 38, 38, 0.14);
+  --red-border: rgba(220, 38, 38, 0.34);
+  --yellow: #d97706;
+  --yellow-deep: #92400e;
+  --yellow-soft: rgba(217, 119, 6, 0.14);
+  --yellow-border: rgba(217, 119, 6, 0.34);
+}
+
+:root[data-theme='dark'][data-world-theme='garage'] {
+  --world-accent: #f87171;
+  --world-accent-soft: rgba(248, 113, 113, 0.18);
+  --red: #ef4444;
+  --red-deep: #fca5a5;
+  --red-soft: rgba(239, 68, 68, 0.18);
+  --red-border: rgba(239, 68, 68, 0.38);
+  --yellow: #f59e0b;
+  --yellow-deep: #fcd34d;
+}
+
+:root[data-world-theme='lotus'] {
+  --world-wallpaper: url('/wallpapers/lotus.webp');
+  --world-accent: #15803d;
+  --world-accent-soft: rgba(21, 128, 61, 0.13);
+  --world-scrim-light: rgba(242, 248, 244, 0.48);
+  --world-scrim-dark: rgba(10, 18, 15, 0.54);
+  --red: #15803d;
+  --red-deep: #166534;
+  --red-soft: rgba(21, 128, 61, 0.13);
+  --red-border: rgba(21, 128, 61, 0.34);
+  --yellow: #be4b78;
+  --yellow-deep: #881f49;
+  --yellow-soft: rgba(190, 75, 120, 0.13);
+  --yellow-border: rgba(190, 75, 120, 0.3);
+}
+
+:root[data-theme='dark'][data-world-theme='lotus'] {
+  --world-accent: #4ade80;
+  --world-accent-soft: rgba(74, 222, 128, 0.17);
+  --red: #4ade80;
+  --red-deep: #86efac;
+  --red-soft: rgba(74, 222, 128, 0.17);
+  --red-border: rgba(74, 222, 128, 0.36);
+  --yellow: #f472b6;
+  --yellow-deep: #fbcfe8;
+}
+
+/* Fixed Full-Viewport Wallpaper Backdrop + Readability Scrim */
+:root[data-world-theme] body {
+  background: transparent !important;
+  position: relative;
+}
+
+:root[data-world-theme] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--world-wallpaper);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transform: scale(1.01);
+  transition: background-image 0.35s ease;
+}
+
+:root[data-world-theme] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 12% 8%, var(--world-accent-soft), transparent 46%),
+    var(--world-scrim-light, rgba(255, 255, 255, 0.48));
+  pointer-events: none;
+}
+
+:root[data-theme='dark'][data-world-theme] body::after {
+  background:
+    radial-gradient(circle at 88% 12%, var(--world-accent-soft), transparent 45%),
+    var(--world-scrim-dark, rgba(10, 12, 20, 0.54));
+}
+
+:root[data-world-theme] .app-shell,
+:root[data-world-theme] .main-content {
+  background: transparent !important;
+}
+
+/* Frosted Translucent Glass Sidebar, Topbar & Cards */
+:root[data-world-theme] .sidebar {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-right: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+:root[data-theme='dark'][data-world-theme] .sidebar {
+  background: rgba(14, 16, 24, 0.74);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:root[data-world-theme] .topbar {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+:root[data-theme='dark'][data-world-theme] .topbar {
+  background: rgba(14, 16, 24, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+:root[data-world-theme] .mobile-bottom-nav {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+
+:root[data-theme='dark'][data-world-theme] .mobile-bottom-nav {
+  background: rgba(14, 16, 24, 0.86);
+}
+
+/* Illustrative Glass Cards — Crisp Sheen, Ambient Corner Tint & Elevation */
+:root[data-world-theme] .panel,
+:root[data-world-theme] .stat-card,
+:root[data-world-theme] .week-card,
+:root[data-world-theme] .health-card,
+:root[data-world-theme] .library-book,
+:root[data-world-theme] .money-stat,
+:root[data-world-theme] .piggy-card,
+:root[data-world-theme] .money-import,
+:root[data-world-theme] .growth-card,
+:root[data-world-theme] .vision-card,
+:root[data-world-theme] .goal-card,
+:root[data-world-theme] .analytics-stat,
+:root[data-world-theme] .lotus-garden-card,
+:root[data-world-theme] .bookshelf-card,
+:root[data-world-theme] .bookverse-banner,
+:root[data-world-theme] .bookverse-reading-preview,
+:root[data-world-theme] .bookverse-shelf-section,
+:root[data-world-theme] .connection-setup-card,
+:root[data-world-theme] .connection-auth-card,
+:root[data-world-theme] .connection-account-bar,
+:root[data-world-theme] .xp-card,
+:root[data-world-theme] .yp-card,
+:root[data-world-theme] .ls-store-panel {
+  background:
+    radial-gradient(circle at 100% 0%, var(--world-accent-soft) 0%, transparent 48%),
+    rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 12px 32px rgba(18, 16, 20, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+:root[data-theme='dark'][data-world-theme] .panel,
+:root[data-theme='dark'][data-world-theme] .stat-card,
+:root[data-theme='dark'][data-world-theme] .week-card,
+:root[data-theme='dark'][data-world-theme] .health-card,
+:root[data-theme='dark'][data-world-theme] .library-book,
+:root[data-theme='dark'][data-world-theme] .money-stat,
+:root[data-theme='dark'][data-world-theme] .piggy-card,
+:root[data-theme='dark'][data-world-theme] .money-import,
+:root[data-theme='dark'][data-world-theme] .growth-card,
+:root[data-theme='dark'][data-world-theme] .vision-card,
+:root[data-theme='dark'][data-world-theme] .goal-card,
+:root[data-theme='dark'][data-world-theme] .analytics-stat,
+:root[data-theme='dark'][data-world-theme] .lotus-garden-card,
+:root[data-theme='dark'][data-world-theme] .bookshelf-card,
+:root[data-theme='dark'][data-world-theme] .bookverse-banner,
+:root[data-theme='dark'][data-world-theme] .bookverse-reading-preview,
+:root[data-theme='dark'][data-world-theme] .bookverse-shelf-section,
+:root[data-theme='dark'][data-world-theme] .connection-setup-card,
+:root[data-theme='dark'][data-world-theme] .connection-auth-card,
+:root[data-theme='dark'][data-world-theme] .connection-account-bar,
+:root[data-theme='dark'][data-world-theme] .xp-card,
+:root[data-theme='dark'][data-world-theme] .yp-card,
+:root[data-theme='dark'][data-world-theme] .ls-store-panel {
+  background:
+    radial-gradient(circle at 100% 0%, var(--world-accent-soft) 0%, transparent 52%),
+    rgba(16, 18, 28, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 36px rgba(0, 0, 0, 0.36);
+}
+
+:root[data-world-theme] .panel:hover,
+:root[data-world-theme] .stat-card:hover,
+:root[data-world-theme] .goal-card:hover,
+:root[data-world-theme] .yp-card:hover {
+  border-color: color-mix(in srgb, var(--world-accent) 36%, rgba(255, 255, 255, 0.7));
+}
+
+:root[data-theme='dark'][data-world-theme] .panel:hover,
+:root[data-theme='dark'][data-world-theme] .stat-card:hover,
+:root[data-theme='dark'][data-world-theme] .goal-card:hover,
+:root[data-theme='dark'][data-world-theme] .yp-card:hover {
+  border-color: color-mix(in srgb, var(--world-accent) 46%, rgba(255, 255, 255, 0.12));
+}
+
+/* Keep page hero headings sharp & readable over vivid wallpapers */
+:root[data-world-theme] .welcome-section,
+:root[data-world-theme] .page-intro,
+:root[data-world-theme] .health-hero,
+:root[data-world-theme] .library-hero,
+:root[data-world-theme] .money-hero,
+:root[data-world-theme] .growth-hero,
+:root[data-world-theme] .reminders-hero,
+:root[data-world-theme] .connections-hero,
+:root[data-world-theme] .analytics-hero,
+:root[data-world-theme] .pinterest-hub-hero,
+:root[data-world-theme] .vision-hero {
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow: 0 8px 24px rgba(16, 14, 20, 0.06);
+}
+
+:root[data-theme='dark'][data-world-theme] .welcome-section,
+:root[data-theme='dark'][data-world-theme] .page-intro,
+:root[data-theme='dark'][data-world-theme] .health-hero,
+:root[data-theme='dark'][data-world-theme] .library-hero,
+:root[data-theme='dark'][data-world-theme] .money-hero,
+:root[data-theme='dark'][data-world-theme] .growth-hero,
+:root[data-theme='dark'][data-world-theme] .reminders-hero,
+:root[data-theme='dark'][data-world-theme] .connections-hero,
+:root[data-theme='dark'][data-world-theme] .analytics-hero,
+:root[data-theme='dark'][data-world-theme] .pinterest-hub-hero,
+:root[data-theme='dark'][data-world-theme] .vision-hero {
+  background: rgba(14, 16, 26, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Crisp nav item active styling harmonized with world accent */
+:root[data-world-theme] .nav-item.active {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07), inset 0 0 0 1px var(--world-accent-soft);
+}
+
+:root[data-theme='dark'][data-world-theme] .nav-item.active {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+:root[data-world-theme] .nav-item.active .nav-dot {
+  background: var(--world-accent);
+}
+
+/* Mobile topbar breathing room so breadcrumbs never truncate clumsily */
+@media (max-width: 640px) {
+  .topbar {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .breadcrumb strong {
+    font-size: calc(12.5px * var(--ls-text-scale, 1));
+    display: inline-block;
+    max-width: 118px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .preset-picker {
+    padding: 0 6px;
+    gap: 4px;
+  }
+  .preset-swatch {
+    width: 12px;
+    height: 12px;
+  }
+  :root[data-world-theme] .welcome-section,
+  :root[data-world-theme] .page-intro,
+  :root[data-world-theme] .health-hero,
+  :root[data-world-theme] .library-hero,
+  :root[data-world-theme] .money-hero,
+  :root[data-world-theme] .growth-hero,
+  :root[data-world-theme] .reminders-hero,
+  :root[data-world-theme] .connections-hero,
+  :root[data-world-theme] .analytics-hero,
+  :root[data-world-theme] .pinterest-hub-hero,
+  :root[data-world-theme] .vision-hero {
+    padding: 13px 14px;
+  }
+}
+
+/* Keep box-sizing and text alignment crisp everywhere */
+.panel-heading,
+.visual-card-head,
+.page-intro,
+.health-card > div:first-child,
+.worlds-hud-card {
+  min-width: 0;
+}
+
+.panel-heading h3,
+.visual-card-head h3,
+.goal-card h3,
+.stat-card strong {
+  overflow-wrap: break-word;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.yp-card .panel-heading,
+.yp-card .yp-head {
+  align-items: center;
+}

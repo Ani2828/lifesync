@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { Award, Coins, Sparkles, Trophy } from 'lucide-react'
+import { Coins, Sparkles } from 'lucide-react'
+import { LeagueTrophy, LevelMedal } from '../visuals/TrophyEmblem'
 import type { LeagueInfo } from '../../utils/tokenEconomy'
 
 export type CelebrationEvent = {
@@ -59,9 +60,11 @@ export default function LevelUpCelebration({
         onClick={e => e.stopPropagation()}
       >
         <div className="ls-celebrate-halo" aria-hidden="true">
-          <div className="ls-celebrate-medal">
-            {event.kind === 'league' ? <Trophy size={38} strokeWidth={2} /> : <Award size={38} strokeWidth={2} />}
-          </div>
+          {event.kind === 'league' ? (
+            <LeagueTrophy leagueId={event.league.id} size={86} />
+          ) : (
+            <LevelMedal level={event.level} size={78} />
+          )}
         </div>
 
         <span className="ls-celebrate-kicker">

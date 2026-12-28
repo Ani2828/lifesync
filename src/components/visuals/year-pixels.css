@@ -1,11 +1,12 @@
-/* LifeSync — Interactive Year in Pixels Annual Tracker Sheets */
+/* LifeSync — Polished Interactive Year in Pixels Annual Tracker Sheets */
 
 .yp-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 20px 22px;
-  border-radius: 20px;
+  border-radius: 22px;
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow-card);
@@ -14,37 +15,50 @@
   overflow: hidden;
 }
 
+.yp-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--red), var(--yellow));
+  opacity: 0.72;
+  pointer-events: none;
+}
+
 .yp-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line-strong);
 }
 
 .yp-title-wrap {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   min-width: 0;
 }
 
 .yp-icon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  border-radius: 12px;
-  background: var(--surface-alt);
-  border: 1px solid var(--line);
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, var(--red-soft), var(--yellow-soft));
+  border: 1px solid var(--red-border);
   color: var(--red-deep);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .yp-title-wrap h3 {
   margin: 2px 0 0;
   font-family: var(--font-editorial);
-  font-size: calc(21px * var(--ls-text-scale, 1));
+  font-size: calc(22px * var(--ls-text-scale, 1));
   font-weight: 600;
   color: var(--ink);
   line-height: 1.15;
@@ -70,8 +84,8 @@
 .yp-year-nav button {
   display: inline-grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -85,7 +99,7 @@
 }
 
 .yp-year-nav strong {
-  min-width: 44px;
+  min-width: 46px;
   text-align: center;
   font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 700;
@@ -94,7 +108,9 @@
 }
 
 .yp-stat-pill {
-  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-alt);
@@ -117,7 +133,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-alt);
@@ -125,11 +141,12 @@
   font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
 }
 
 .yp-legend-btn:hover {
   border-color: var(--line-strong);
+  background: var(--surface);
   transform: translateY(-1px);
 }
 
@@ -137,14 +154,15 @@
   border-color: var(--ink);
   color: var(--ink);
   background: var(--surface);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
 }
 
 .yp-legend-btn i {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  border: 1px solid rgba(0, 0, 0, 0.14);
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
 }
 
 .yp-legend-btn em {
@@ -155,13 +173,18 @@
 
 /* Live Hover / Selection Readout Bar */
 .yp-readout {
-  min-height: 22px;
+  min-height: 28px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
   font-size: calc(11.5px * var(--ls-text-scale, 1));
   color: var(--muted);
   font-weight: 500;
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .yp-readout strong {
@@ -169,84 +192,97 @@
 }
 
 .yp-readout-dot {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 3px;
   display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
-/* 12-Month × 31-Day Scrollable Pixels Sheet */
+/* 12-Month × 31-Day Framed Planner Sheet */
 .yp-grid-scroll {
   overflow-x: auto;
-  padding-bottom: 6px;
+  padding: 12px 12px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent),
+    var(--surface-alt);
   -webkit-overflow-scrolling: touch;
+}
+
+:root[data-theme='dark'] .yp-grid-scroll {
+  background: rgba(12, 14, 20, 0.45);
 }
 
 .yp-grid-table {
   width: 100%;
-  min-width: 490px;
+  min-width: 500px;
   border-collapse: separate;
-  border-spacing: 3px;
+  border-spacing: 3.5px;
   table-layout: fixed;
 }
 
 .yp-grid-table th {
   font-size: calc(10px * var(--ls-text-scale, 1));
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
   text-transform: uppercase;
-  padding-bottom: 4px;
+  padding: 2px 0 7px;
   text-align: center;
 }
 
 .yp-grid-table th.yp-day-col {
-  width: 24px;
+  width: 26px;
   text-align: right;
-  padding-right: 4px;
+  padding-right: 6px;
 }
 
 .yp-day-label {
   font-size: calc(9.5px * var(--ls-text-scale, 1));
-  font-weight: 600;
+  font-weight: 700;
   color: var(--subtle);
   text-align: right;
-  padding-right: 4px;
+  padding-right: 6px;
   font-variant-numeric: tabular-nums;
 }
 
 .yp-cell-btn {
   display: block;
   width: 100%;
-  height: 16px;
+  height: 18px;
   padding: 0;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-  background: var(--surface-alt);
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 75%, transparent);
+  background: var(--surface);
   cursor: pointer;
-  transition: transform 0.1s ease, background-color 0.18s ease, opacity 0.15s ease, box-shadow 0.12s ease;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, opacity 0.16s ease, box-shadow 0.14s ease;
 }
 
 .yp-cell-btn:hover {
-  transform: scale(1.18);
+  transform: scale(1.22);
   z-index: 2;
   position: relative;
   border-color: var(--ink);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
 }
 
 .yp-cell-btn.is-today {
-  box-shadow: 0 0 0 1.5px var(--ink);
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px var(--surface);
+  z-index: 1;
+  position: relative;
 }
 
 .yp-cell-btn.is-selected {
-  box-shadow: 0 0 0 2px var(--red);
-  transform: scale(1.12);
+  box-shadow: 0 0 0 2px var(--red), 0 4px 10px rgba(0, 0, 0, 0.2);
+  transform: scale(1.18);
   position: relative;
   z-index: 3;
 }
 
 .yp-cell-btn.is-dim {
-  opacity: 0.2;
+  opacity: 0.18;
 }
 
 .yp-cell-btn.is-readonly {
@@ -254,25 +290,34 @@
 }
 
 .yp-cell-invalid {
-  height: 16px;
-  border-radius: 4px;
-  background: transparent;
+  height: 18px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 3px,
+    color-mix(in srgb, var(--line) 45%, transparent) 3px,
+    color-mix(in srgb, var(--line) 45%, transparent) 4.5px
+  );
 }
 
 /* Proportional Distribution Bar */
 .yp-dist-bar {
   display: flex;
   width: 100%;
-  height: 9px;
+  height: 11px;
   border-radius: 999px;
   overflow: hidden;
   background: var(--surface-alt);
   border: 1px solid var(--line);
+  padding: 1px;
+  gap: 1.5px;
 }
 
 .yp-dist-seg {
   height: 100%;
-  transition: width 0.25s ease;
+  border-radius: 999px;
+  transition: width 0.28s ease;
 }
 
 /* Inline Editor Panel on Cell Click */
@@ -280,10 +325,11 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px;
-  border-radius: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
   border: 1px solid var(--line-strong);
   background: var(--surface-alt);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
 }
 
 .yp-editor-head {
@@ -294,7 +340,8 @@
 }
 
 .yp-editor-head strong {
-  font-size: calc(13px * var(--ls-text-scale, 1));
+  font-family: var(--font-editorial);
+  font-size: calc(15px * var(--ls-text-scale, 1));
   color: var(--ink);
 }
 
@@ -305,7 +352,13 @@
   cursor: pointer;
   display: inline-grid;
   place-items: center;
-  padding: 3px;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.yp-editor-head button:hover {
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .yp-cat-picker {
@@ -318,7 +371,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1.5px solid transparent;
   background: var(--surface);
@@ -331,13 +384,13 @@
 .yp-cat-chip i {
   width: 11px;
   height: 11px;
-  border-radius: 3px;
+  border-radius: 4px;
   border: 1px solid rgba(0, 0, 0, 0.14);
 }
 
 .yp-cat-chip.is-picked {
   border-color: var(--ink);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.12);
 }
 
 .yp-editor-fields {
@@ -381,7 +434,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  padding: 7px 13px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -411,7 +464,7 @@
 }
 
 .yp-habit-pill {
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-alt);
@@ -429,6 +482,13 @@
 
 @media (max-width: 600px) {
   .yp-card {
-    padding: 15px 14px;
+    padding: 16px 14px;
+  }
+  .yp-grid-scroll {
+    padding: 9px;
+  }
+  .yp-cell-btn,
+  .yp-cell-invalid {
+    height: 16px;
   }
 }

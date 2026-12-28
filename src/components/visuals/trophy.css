@@ -1,0 +1,326 @@
+/* LifeSync — Metallic Trophy Emblems, Topbar XP Pill & Trophy Case */
+
+.ls-trophy-svg,
+.ls-medal-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.ls-trophy-svg:not(.is-locked) {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
+}
+
+/* Compact Minimized Topbar Pill (shown on every page except Today) */
+.xp-topbar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 11px 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.xp-topbar-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--world-accent, var(--red));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.xp-topbar-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 34px;
+  line-height: 1;
+}
+
+.xp-topbar-meta strong {
+  font-size: calc(11px * var(--ls-text-scale, 1));
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.xp-topbar-mini-track {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.xp-topbar-mini-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.35s ease;
+}
+
+/* Trophy Case Showcase (bottom of Analytics) */
+.trophy-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+  margin-top: 16px;
+  border-radius: 22px;
+}
+
+.trophy-showcase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.trophy-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.trophy-hero-cup {
+  width: 74px;
+  height: 74px;
+  flex: 0 0 74px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 25%, var(--yellow-soft), var(--surface-alt) 78%);
+  border: 1px solid var(--line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.trophy-hero-meta h3 {
+  margin: 2px 0 6px;
+  font-family: var(--font-editorial);
+  font-size: calc(22px * var(--ls-text-scale, 1));
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.trophy-next-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trophy-next-track {
+  width: min(190px, 46vw);
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.trophy-next-track div {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.35s ease;
+}
+
+.trophy-next-bar-row small {
+  color: var(--muted);
+  font-size: calc(11px * var(--ls-text-scale, 1));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.trophy-counter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
+  font-size: calc(13px * var(--ls-text-scale, 1));
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.trophy-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.trophy-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 8px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  text-align: center;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.trophy-tile.is-unlocked:hover {
+  transform: translateY(-2px);
+}
+
+.trophy-tile.is-current {
+  border-width: 1.5px;
+  border-color: var(--world-accent, var(--yellow));
+  background:
+    radial-gradient(circle at 50% 10%, var(--world-accent-soft, rgba(250, 204, 21, 0.2)), transparent 65%),
+    var(--surface);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.trophy-tile-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 54px;
+}
+
+.trophy-lock-dot {
+  position: absolute;
+  bottom: 0;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+}
+
+.trophy-tile strong {
+  font-size: calc(12px * var(--ls-text-scale, 1));
+  color: var(--ink);
+}
+
+.trophy-tile.is-locked strong {
+  color: var(--muted);
+}
+
+.trophy-tile small {
+  font-size: calc(10px * var(--ls-text-scale, 1));
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.trophy-medals-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.trophy-medal-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 46px;
+}
+
+.trophy-medal-chip small {
+  font-size: calc(10px * var(--ls-text-scale, 1));
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.trophy-medal-chip.is-earned small {
+  color: var(--ink);
+}
+
+/* Full XP Card Mini League Strip & Trophy Slot */
+.xp-mini-league-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.xp-league-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: calc(10.5px * var(--ls-text-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+:root[data-theme='dark'] .xp-league-badge {
+  color: #f8fafc !important;
+}
+
+.xp-trophy-pedestal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.xp-trophy-pedestal:hover {
+  transform: translateY(-2px);
+  border-color: var(--world-accent, var(--yellow));
+}
+
+.xp-stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 820px) {
+  .trophy-shelf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .xp-topbar-pill {
+    height: 34px;
+    padding: 0 8px 0 5px;
+    gap: 4px;
+  }
+  .xp-topbar-mini-track {
+    display: none;
+  }
+  .xp-trophy-pedestal {
+    padding: 5px 7px;
+  }
+}

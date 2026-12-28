@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChartNoAxesCombined } from 'lucide-react'
 import {
   Bar,
@@ -18,6 +18,8 @@ import HabitHeatmap from '../components/visuals/HabitHeatmap'
 import MoodCalendar from '../components/visuals/MoodCalendar'
 import ProgressRing from '../components/visuals/ProgressRing'
 import RangeFilter, { type ChartRange } from '../components/visuals/RangeFilter'
+import { TrophyShowcase } from '../components/visuals/TrophyEmblem'
+import XpCard from '../XpCard'
 import { getToday, toDateKey } from '../utils/storage'
 import { normalizeLegacyMood } from '../utils/yearTrackers'
 import { useStepsTracker } from '../hooks/useStepsTracker'
@@ -50,6 +52,8 @@ export default function AnalyticsPage({
   moodHistory,
   todayKey,
   todayMood,
+  totalXp = 0,
+  xpGain = 0,
   onToggleHabitDate,
   onSetMoodForDate,
 }: {
@@ -63,9 +67,16 @@ export default function AnalyticsPage({
   moodHistory: Record<string, string>
   todayKey: string
   todayMood: string
+  totalXp?: number
+  xpGain?: number
   onToggleHabitDate?: (habitId: number, dateKey: string) => void
   onSetMoodForDate?: (dateKey: string, moodLabel: string) => void
 }) {
+  useEffect(() => {
+    if (window.location.hash === '#trophies') {
+      document.getElementById('trophies')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [])
   const [range, setRange] = useState<ChartRange>('month')
   const { map: stepsMap } = useStepsTracker()
   const today = getToday()
@@ -569,6 +580,12 @@ export default function AnalyticsPage({
         onToggleHabitDate={onToggleHabitDate}
         onSetMoodForDate={onSetMoodForDate}
       />
+
+      {/* League & Level Trophy Case + Full XP Card (bottom of Analytics) */}
+      <TrophyShowcase totalXp={totalXp} />
+      <div style={{ marginTop: 14 }}>
+        <XpCard xp={totalXp} gain={xpGain} className="xp-card-inline" />
+      </div>
     </section>
   )
 }

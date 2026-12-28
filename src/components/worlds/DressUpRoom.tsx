@@ -77,54 +77,73 @@ export default function DressUpRoom({
     }
   }
 
+  const ROOM_PLACEMENTS: Record<string, { left: string; bottom: string; height: string }> = {
+    'du-bg-studio': { left: '63%', bottom: '7%', height: '82%' },
+    'du-bg-cafe': { left: '68%', bottom: '5%', height: '80%' },
+    'du-bg-evening': { left: '24%', bottom: '4%', height: '84%' },
+  }
+  const placement = ROOM_PLACEMENTS[equippedBg.id] ?? ROOM_PLACEMENTS['du-bg-studio']
+
   return (
     <div className="ls-world-shell is-dressup">
-      {/* 3D Interactive Stage */}
-      <div
-        className="ls-3d-stage"
-        onMouseMove={handleMove}
-        onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-        style={{
-          ['--tilt-rx' as string]: `${tilt.rx.toFixed(2)}deg`,
-          ['--tilt-ry' as string]: `${tilt.ry.toFixed(2)}deg`,
-        }}
-      >
-        <img
-          src={equippedBg.image}
-          alt={equippedBg.name}
-          className="ls-stage-bg"
-          loading="lazy"
-        />
-        <div className="ls-stage-vignette" aria-hidden="true" />
-        <div className="ls-stage-sparkles" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-
-        <div className="ls-stage-top-hud">
-          <span className="ls-hud-pill">
-            <Sparkles size={12} /> {equippedBg.name}
-          </span>
-          <span className="ls-hud-pill is-coin tabular">
-            <Coins size={12} /> {balance.toLocaleString()}
-          </span>
-        </div>
-
-        <div className="ls-stage-model-wrap">
+      {/* 3D Interactive Stage + Separate Frosted Dock Below */}
+      <div className="ls-stage-column">
+        <div
+          className="ls-3d-stage"
+          onMouseMove={handleMove}
+          onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+          style={{
+            ['--tilt-rx' as string]: `${tilt.rx.toFixed(2)}deg`,
+            ['--tilt-ry' as string]: `${tilt.ry.toFixed(2)}deg`,
+            ['--actor-left' as string]: placement.left,
+            ['--actor-bottom' as string]: placement.bottom,
+            ['--actor-height' as string]: placement.height,
+          }}
+        >
           <img
-            key={equippedLook.id}
-            src={equippedLook.image}
-            alt={equippedLook.name}
-            className="ls-stage-model"
+            src={equippedBg.image}
+            alt={equippedBg.name}
+            className="ls-stage-bg"
+            loading="lazy"
           />
-          <span className="ls-model-shadow" aria-hidden="true" />
+          <div className="ls-stage-vignette" aria-hidden="true" />
+          <div className="ls-stage-sparkles" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+
+          <div className="ls-stage-top-hud">
+            <span className="ls-hud-pill">
+              <Sparkles size={12} /> {equippedBg.name}
+            </span>
+            <span className="ls-hud-pill is-coin tabular">
+              <Coins size={12} /> {balance.toLocaleString()}
+            </span>
+          </div>
+
+          <div className="ls-stage-model-wrap">
+            <span className="ls-ground-shadow-wide" aria-hidden="true" />
+            <span className="ls-ground-shadow-core" aria-hidden="true" />
+            <img
+              key={equippedLook.id}
+              src={equippedLook.image}
+              alt={equippedLook.name}
+              className="ls-stage-model"
+            />
+          </div>
+
+          {toast && (
+            <div className="ls-stage-toast" role="status">
+              {toast}
+            </div>
+          )}
         </div>
 
-        <div className="ls-stage-bottom-hud">
-          <div className="ls-look-title">
+        <div className="ls-stage-dock">
+          <div className="ls-dock-title">
             <small>{equippedLook.rarity.toUpperCase()}</small>
             <strong>{equippedLook.name}</strong>
           </div>
@@ -146,12 +165,6 @@ export default function DressUpRoom({
             ))}
           </div>
         </div>
-
-        {toast && (
-          <div className="ls-stage-toast" role="status">
-            {toast}
-          </div>
-        )}
       </div>
 
       {/* Boutique Store & Collection */}

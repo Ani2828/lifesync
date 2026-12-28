@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Coins, Layers, RefreshCw, Trophy } from 'lucide-react'
+import { LeagueTrophy, LevelMedal } from '../components/visuals/TrophyEmblem'
 import GrowingWorldCard, { WORLD_META, useWorldEconomy } from '../components/worlds/GrowingWorldCard'
 import WorldOnboardingModal from '../components/worlds/WorldOnboardingModal'
 import {
@@ -146,15 +147,15 @@ export default function WorldsPage({
         </article>
 
         <article className="panel worlds-hud-card">
-          <span className="worlds-hud-icon" style={{ color: league.color, borderColor: league.color }}>
-            <Trophy size={20} />
+          <span className="worlds-hud-icon" style={{ borderColor: league.color, background: 'var(--surface-alt)' }}>
+            <LeagueTrophy leagueId={league.id} size={28} />
           </span>
           <div>
             <span className="section-kicker">LEAGUE</span>
             <strong>{league.name}</strong>
             <small>
               {nextLeague
-                ? `${nextLeague.minLevel - level} levels to ${nextLeague.name}`
+                ? `Lv ${nextLeague.minLevel} → ${nextLeague.name}`
                 : 'Top league'}
             </small>
           </div>
@@ -162,12 +163,12 @@ export default function WorldsPage({
 
         <article className="panel worlds-hud-card">
           <span className="worlds-hud-icon">
-            <Layers size={20} />
+            <LevelMedal level={level} size={28} />
           </span>
           <div>
             <span className="section-kicker">RANKING XP</span>
             <strong className="tabular">Level {level}</strong>
-            <small className="tabular">{totalXp.toLocaleString()} lifetime XP</small>
+            <small className="tabular">{totalXp.toLocaleString()} XP</small>
           </div>
         </article>
       </div>

@@ -104,17 +104,24 @@
   align-items: start;
 }
 
+.ls-stage-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
 .ls-3d-stage {
   position: relative;
   border-radius: 22px;
   overflow: hidden;
   border: 1px solid var(--line);
   background: #141418;
-  aspect-ratio: 4 / 3;
-  min-height: 360px;
+  aspect-ratio: 16 / 10;
+  min-height: 300px;
   perspective: 1100px;
   transform-style: preserve-3d;
-  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.2);
 }
 
 .ls-stage-bg {
@@ -132,7 +139,7 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(12, 12, 16, 0.34) 0%, transparent 28%, transparent 62%, rgba(12, 12, 16, 0.78) 100%);
+    linear-gradient(180deg, rgba(12, 12, 16, 0.26) 0%, transparent 24%, transparent 78%, rgba(12, 12, 16, 0.34) 100%);
   pointer-events: none;
 }
 
@@ -167,9 +174,9 @@
 
 .ls-stage-top-hud {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  right: 14px;
+  top: 12px;
+  left: 12px;
+  right: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -181,11 +188,11 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 11px;
+  padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(15, 17, 22, 0.72);
+  background: rgba(15, 17, 22, 0.7);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
@@ -197,55 +204,74 @@
   color: #fde047;
 }
 
-.ls-stage-model-wrap,
-.ls-stage-creature-wrap {
+.ls-stage-model-wrap {
   position: absolute;
-  left: 50%;
-  bottom: 52px;
-  top: 46px;
-  transform: translateX(-50%) translateZ(26px);
+  left: var(--actor-left, 63%);
+  bottom: var(--actor-bottom, 7%);
+  height: var(--actor-height, 82%);
+  transform: translateX(-50%) translateZ(24px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   z-index: 3;
   pointer-events: none;
+  transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ls-stage-creature-wrap {
+  position: absolute;
+  left: var(--actor-left, 38%);
+  bottom: var(--actor-bottom, 18%);
+  height: var(--actor-size, 44%);
+  transform: translateX(-50%) translateZ(24px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 3;
+  pointer-events: none;
+  transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ls-stage-model {
+  position: relative;
+  z-index: 2;
   height: 100%;
-  max-height: 315px;
   width: auto;
+  display: block;
   object-fit: contain;
-  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.4));
+  object-position: bottom center;
+  filter: contrast(1.02) saturate(1.02);
   animation: ls-model-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 .ls-stage-creature {
-  width: min(215px, 50vw);
-  height: min(215px, 50vw);
-  max-width: 245px;
-  max-height: 245px;
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  width: auto;
+  display: block;
   object-fit: contain;
-  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.45));
+  object-position: bottom center;
   animation: ls-creature-breathe 3.6s ease-in-out infinite;
 }
 
 .ls-stage-creature-wrap.is-stage-2 .ls-stage-creature {
-  filter: drop-shadow(0 0 18px var(--cr-color, #facc15)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 0 14px var(--cr-color, #facc15));
 }
 .ls-stage-creature-wrap.is-stage-3 .ls-stage-creature {
-  filter: drop-shadow(0 0 28px var(--cr-color, #facc15)) drop-shadow(0 0 8px #ffffff) drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 0 22px var(--cr-color, #facc15)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
 }
 
 .ls-evo-aura {
   position: absolute;
-  bottom: 12px;
-  width: 210px;
-  height: 210px;
+  bottom: 6%;
+  width: 120%;
+  height: 95%;
   border-radius: 50%;
   background: radial-gradient(circle, var(--cr-color, #facc15), transparent 68%);
-  opacity: 0.32;
-  filter: blur(8px);
+  opacity: 0.3;
+  filter: blur(10px);
+  z-index: 0;
   animation: ls-aura-pulse 2.6s ease-in-out infinite;
 }
 
@@ -254,18 +280,18 @@
 }
 
 @keyframes ls-model-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes ls-creature-breathe {
   0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-7px) scale(1.025); }
+  50% { transform: translateY(-4px) scale(1.018); }
 }
 
 @keyframes ls-aura-pulse {
-  0%, 100% { transform: scale(0.92); opacity: 0.24; }
-  50% { transform: scale(1.08); opacity: 0.46; }
+  0%, 100% { transform: scale(0.92); opacity: 0.22; }
+  50% { transform: scale(1.08); opacity: 0.42; }
 }
 
 @keyframes ls-egg-shake {
@@ -274,46 +300,77 @@
   100% { transform: rotate(-6deg) scale(1.02); }
 }
 
-.ls-model-shadow {
+/* Realistic two-layer floor contact shadows tightly beneath shoes/paws */
+.ls-ground-shadow-wide {
   position: absolute;
+  left: 50%;
   bottom: -6px;
-  width: 128px;
-  height: 20px;
+  transform: translateX(-50%);
+  width: 108%;
+  height: 18px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.52), transparent 72%);
-  z-index: -1;
+  background: radial-gradient(ellipse, rgba(16, 12, 10, 0.34) 0%, rgba(16, 12, 10, 0.14) 55%, transparent 78%);
+  filter: blur(3px);
+  z-index: 1;
 }
 
-.ls-stage-bottom-hud {
+.ls-ground-shadow-core {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 12px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  z-index: 4;
+  left: 50%;
+  bottom: -2px;
+  transform: translateX(-50%);
+  width: 78%;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(12, 10, 8, 0.56) 0%, rgba(12, 10, 8, 0.2) 60%, transparent 82%);
+  z-index: 1;
 }
 
-.ls-look-title {
+.ls-ground-shadow-wide.is-creature {
+  width: 96%;
+  height: 22px;
+  bottom: -7px;
+  background: radial-gradient(ellipse, rgba(10, 14, 12, 0.42) 0%, rgba(10, 14, 12, 0.18) 54%, transparent 78%);
+}
+
+.ls-ground-shadow-core.is-creature {
+  width: 68%;
+  height: 10px;
+  bottom: -2px;
+}
+
+/* Frosted Dock Bar Directly Below the 3D Scene (never covers feet/paws) */
+.ls-stage-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.ls-dock-title {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  color: #ffffff;
+  gap: 2px;
+  min-width: 0;
 }
 
-.ls-look-title small {
+.ls-dock-title small {
   font-size: calc(10px * var(--ls-text-scale, 1));
   letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--muted);
   font-weight: 700;
 }
 
-.ls-look-title strong {
+.ls-dock-title strong {
+  font-family: var(--font-editorial);
   font-size: calc(18px * var(--ls-text-scale, 1));
   line-height: 1.1;
+  color: var(--ink);
 }
 
 .ls-equipped-chips {
@@ -327,44 +384,49 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 8px;
+  padding: 5px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(15, 17, 22, 0.65);
-  backdrop-filter: blur(8px);
-  color: rgba(255, 255, 255, 0.85);
-  font-size: calc(10px * var(--ls-text-scale, 1));
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: calc(10.5px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.ls-equip-chip:hover {
+  border-color: var(--world-accent, var(--ink));
+  color: var(--ink);
 }
 
 .ls-equip-chip.is-filled {
-  border-color: rgba(255, 255, 255, 0.55);
-  color: #ffffff;
+  border-color: var(--world-accent, var(--ink));
+  background: var(--world-accent-soft, rgba(225, 29, 72, 0.1));
+  color: var(--ink);
 }
 
 .ls-equip-chip span {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.16);
 }
 
 .ls-bond-box {
-  width: min(190px, 50%);
-  padding: 8px 11px;
+  width: min(210px, 100%);
+  padding: 8px 12px;
   border-radius: 12px;
-  background: rgba(15, 17, 22, 0.7);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .ls-bond-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #ffffff;
-  font-size: calc(10px * var(--ls-text-scale, 1));
+  color: var(--ink);
+  font-size: calc(10.5px * var(--ls-text-scale, 1));
   margin-bottom: 5px;
 }
 
@@ -372,13 +434,16 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .ls-bond-track {
-  height: 6px;
+  height: 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--surface-alt);
   overflow: hidden;
+  border: 1px solid var(--line);
 }
 
 .ls-bond-track span {
@@ -989,15 +1054,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .ls-3d-stage {
-    min-height: 310px;
-    aspect-ratio: 3 / 3.4;
+    min-height: 220px;
+    aspect-ratio: 16 / 10;
   }
   .ls-stage-model {
-    height: 220px;
+    height: 100%;
+    width: auto;
   }
   .ls-stage-creature {
-    width: 170px;
-    height: 170px;
+    height: 100%;
+    width: auto;
   }
 }
 
