@@ -46,7 +46,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -56,7 +56,7 @@
   border-radius: 999px;
   background: var(--surface-alt);
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
 }
 
@@ -108,7 +108,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -126,7 +126,7 @@
   border-radius: 8px;
   background: transparent;
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -145,7 +145,7 @@
   border-radius: 999px;
   background: var(--red);
   color: #fff;
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -169,7 +169,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -190,7 +190,7 @@
   border: 1px solid var(--ink);
   background: var(--ink);
   color: var(--surface);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -251,7 +251,7 @@
   border-radius: 10px;
   background: transparent;
   color: var(--muted);
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease;
@@ -321,7 +321,7 @@
   border-radius: 7px;
   background: transparent;
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -348,7 +348,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--muted);
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
@@ -431,7 +431,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -446,7 +446,7 @@
 .vs-hint {
   margin: 0;
   color: var(--subtle);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   line-height: 1.45;
 }
 
@@ -478,11 +478,11 @@
 }
 
 .vs-upload-box strong {
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 .vs-upload-box small {
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
   color: var(--muted);
 }
 
@@ -500,7 +500,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 .vs-small-primary {
@@ -510,7 +510,7 @@
   border-radius: 8px;
   background: var(--ink);
   color: var(--surface);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -521,7 +521,7 @@
 
 .vs-inline-warn {
   color: var(--red-deep);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   line-height: 1.35;
 }
 
@@ -551,7 +551,7 @@
 
 .vs-pin-thumb span {
   padding: 4px 6px;
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -575,7 +575,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -638,7 +638,7 @@
   border-radius: 9px;
   border: 1px solid var(--line);
   background: var(--surface-alt);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-family: ui-monospace, monospace;
   color: var(--ink);
 }
@@ -692,7 +692,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -737,13 +737,13 @@
 
 .vs-template-card strong {
   display: block;
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   color: var(--ink);
 }
 
 .vs-template-card small {
   display: block;
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
   color: var(--muted);
   line-height: 1.35;
 }
@@ -778,7 +778,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   color: var(--ink);
 }
@@ -879,7 +879,7 @@
 }
 
 .vs-canvas-empty small {
-  font-size: 13px;
+  font-size: calc(13px * var(--ls-text-scale, 1));
 }
 
 /* Canvas Elements */
@@ -1070,7 +1070,7 @@
   height: 100%;
   background: #efe6da;
   color: #615953;
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 /* Selection Controls */
@@ -1158,7 +1158,7 @@
   border-radius: 999px;
   background: var(--ink);
   color: var(--surface);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 600;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
@@ -1189,7 +1189,7 @@
   flex-direction: column;
   gap: 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
 }
 
@@ -1202,7 +1202,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-family: inherit;
   resize: vertical;
   box-sizing: border-box;
@@ -1213,7 +1213,7 @@
   flex-direction: column;
   gap: 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
 }
 
@@ -1236,7 +1236,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   cursor: pointer;
 }
 
@@ -1273,7 +1273,7 @@
 .vs-swatch-clear {
   background: var(--surface) !important;
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--ls-text-scale, 1));
   line-height: 1;
 }
 
@@ -1282,7 +1282,7 @@
   align-items: center;
   gap: 7px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -1301,7 +1301,7 @@
   border: 1px solid var(--red-border);
   background: var(--red-soft);
   color: var(--red-deep);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }

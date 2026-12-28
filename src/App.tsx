@@ -15,6 +15,7 @@ import WaterGlass from './components/visuals/WaterGlass'
 import SavingsJar from './components/visuals/SavingsJar'
 import MoodGlyph from './components/visuals/MoodGlyph'
 import ReadingBookshelf from './components/visuals/ReadingBookshelf'
+import DailyMetricChart from './components/visuals/DailyMetricChart'
 import RangeFilter, { type ChartRange } from './components/visuals/RangeFilter'
 import GrowingWorldCard from './components/worlds/GrowingWorldCard'
 import MobileBottomNav from './components/MobileBottomNav'
@@ -109,7 +110,13 @@ function parseOcrTransactions(text: string): MoneyDraft[] {
 }
 const bookVerseUrl = 'https://bookverse-alpha-henna.vercel.app/'
 
-function LibraryPage() {
+function LibraryPage({
+  readingLogs,
+  onRecordPages,
+}: {
+  readingLogs: Record<string, number>
+  onRecordPages: (delta: number) => void
+}) {
   const [books, setBooks] = useState<ReadingBook[]>(() => readSaved('lifesync-library-books', []))
   const [bookVerseBooks, setBookVerseBooks] = useState<BookVerseBook[]>(() => readSaved('lifesync-bookverse-books', []))
   const [syncStatus, setSyncStatus] = useState('')
@@ -118,6 +125,7 @@ function LibraryPage() {
   const [author, setAuthor] = useState('')
   const [pages, setPages] = useState('')
   const [filter, setFilter] = useState<'All' | ReadingBook['status']>('All')
+  const [readingRange, setReadingRange] = useState<ChartRange>('week')
   useEffect(() => localStorage.setItem('lifesync-library-books', JSON.stringify(books)), [books])
   useEffect(() => localStorage.setItem('lifesync-bookverse-books', JSON.stringify(bookVerseBooks)), [bookVerseBooks])
   useEffect(() => {
@@ -135,6 +143,27 @@ function LibraryPage() {
     return () => window.removeEventListener('message', receiveBookVerse)
   }, [])
   const visible = books.filter(book => filter === 'All' || book.status === filter)
+  const readingSeries = useMemo(() => {
+    const base = new Date(`${getToday()}T12:00:00`)
+    if (readingRange === 'year') {
+      return Array.from({ length: 12 }, (_, idx) => {
+        const d = new Date(base.getFullYear(), base.getMonth() - 11 + idx, 1)
+        const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-`
+        const total = Object.entries(readingLogs).reduce((sum, [k, v]) => (k.startsWith(prefix) ? sum + v : sum), 0)
+        return { label: d.toLocaleDateString('en-US', { month: 'short' }), value: total }
+      })
+    }
+    const dayCount = readingRange === 'week' ? 7 : 30
+    return Array.from({ length: dayCount }, (_, idx) => {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - (dayCount - 1 - idx))
+      const key = toDateKey(d)
+      return {
+        label: readingRange === 'week' ? d.toLocaleDateString('en-US', { weekday: 'short' }) : String(d.getDate()),
+        value: readingLogs[key] ?? 0,
+      }
+    })
+  }, [readingLogs, readingRange])
+  const pagesInRange = readingSeries.reduce((sum, p) => sum + p.value, 0)
   function addBook(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!title.trim()) return
@@ -143,6 +172,8 @@ function LibraryPage() {
   }
   function updatePage(book: ReadingBook, page: number) {
     const currentPage = Math.max(0, Math.min(book.totalPages, page))
+    const delta = currentPage - book.currentPage
+    if (delta !== 0) onRecordPages(delta)
     setBooks(current => current.map(item => item.id === book.id ? { ...item, currentPage, status: currentPage === item.totalPages ? 'Finished' : currentPage > 0 ? 'Reading' : item.status } : item))
   }
   function syncBookVerse() {
@@ -159,6 +190,8 @@ function LibraryPage() {
     {syncStatus && <div className="bookverse-sync-status" role="status">{syncStatus}</div>}
     {bookVerseBooks.length > 0 && <><div className="bookverse-reading-preview"><div><span className="section-kicker">BOOKVERSE</span><h2>Synced books</h2>{recentBook && <p>Last opened: <strong>{recentBook.title}</strong></p>}</div><div className="bookverse-preview-stats"><div><strong>{bookVerseBooks.length}</strong><span>books</span></div><div><strong>{readPages.toLocaleString()}</strong><span>pages</span></div><div><strong>{finishedBooks}</strong><span>finished</span></div></div></div><section className="bookverse-shelf-section"><div className="bookverse-shelf-heading"><div><span className="section-kicker">SHELF</span></div><span>{bookVerseBooks.length} titles</span></div><div className="bookverse-shelf" aria-label="Books synced from BookVerse">{bookVerseBooks.map((book, index) => { const pageCount = Math.max(0, book.pageCount); const progress = pageCount ? Math.min(100, Math.round(Math.max(0, book.lastPage - 1) / pageCount * 100)) : 0; const colors = ['#9d6d75','#78866c','#b38c60','#81758c','#5e7d80','#a16f55']; return <article className="bookverse-shelf-book" key={book.id} tabIndex={0} aria-label={`${book.title} by ${book.author}, ${progress}% read`} style={{ '--book-color': colors[index % colors.length], '--book-tilt': `${index % 2 ? 2 : -2}deg` } as React.CSSProperties} title={`${book.title} — ${progress}% read`}><span className="bookverse-spine"><strong>{book.title}</strong><small>{book.author}</small></span><span className="bookverse-book-tooltip"><strong>{book.title}</strong><small>{book.author}</small><i><b style={{ width: `${progress}%` }} /></i><em>{progress}% read{pageCount ? ` · page ${Math.min(book.lastPage, pageCount)} of ${pageCount}` : ''}</em></span></article> })}</div></section></>}
     {adding && <form className="panel library-add-form" onSubmit={addBook}><div className="section-kicker">NEW BOOK</div><div className="library-form-grid"><label>Title<input value={title} onChange={event => setTitle(event.target.value)} required placeholder="Book title" maxLength={90} autoFocus /></label><label>Author<input value={author} onChange={event => setAuthor(event.target.value)} placeholder="Author" maxLength={70} /></label><label>Pages<input type="number" min="1" value={pages} onChange={event => setPages(event.target.value)} placeholder="Pages" /></label></div><div className="library-form-actions"><button className="cancel-button" type="button" onClick={() => setAdding(false)}>Cancel</button><button className="save-button" type="submit">Add book <ArrowRight size={14} /></button></div></form>}
+    <div className="chart-panel-head" style={{ marginTop: 6 }}><div><span className="section-kicker">READING LOG</span><h3 style={{ margin: '4px 0 0', fontSize: 'calc(18px * var(--ls-text-scale, 1))', color: 'var(--ink)' }}>Daily pages</h3></div><RangeFilter value={readingRange} onChange={setReadingRange} label="Reading chart range" /></div>
+    <DailyMetricChart kicker="PAGES READ" title="Pages read" stat={`${pagesInRange} pages`} data={readingSeries} color="#8b5cf6" unit="pages" seriesLabel="Pages" emptyLabel="Update a book page to track daily reading" />
     <ReadingBookshelf books={books} />
     <div className="library-toolbar"><div><span className="section-kicker">BOOKS · {books.length}</span></div><div className="library-filters">{(['All','Reading','Want to read','Finished'] as const).map(item => <button key={item} className={filter === item ? 'active' : ''} onClick={() => setFilter(item)}>{item}</button>)}</div></div>
     {visible.length ? <div className="library-grid">{visible.map((book, index) => <article className={`panel library-book book-tone-${index % 4}`} key={book.id}><div className="library-book-top"><span className="library-book-icon"><BookOpen size={18} /></span><button aria-label={`Remove ${book.title}`} onClick={() => setBooks(current => current.filter(item => item.id !== book.id))}><Trash2 size={14} /></button></div><span className="book-status">{book.status}</span><h2>{book.title}</h2><p>{book.author}</p><div className="book-progress-meta"><span>{book.currentPage} / {book.totalPages} pages</span><strong>{Math.round(book.currentPage / book.totalPages * 100)}%</strong></div><div className="health-progress-track"><span style={{ width: `${book.currentPage / book.totalPages * 100}%` }} /></div><label className="book-page-input">Current page<input type="number" min="0" max={book.totalPages} value={book.currentPage} onChange={event => updatePage(book, Number(event.target.value))} /></label></article>)}</div> : <div className="panel library-empty"><span className="empty-icon-badge"><BookOpen size={20} strokeWidth={1.75} /></span><h2>{filter === 'All' ? 'No books yet' : `No ${filter.toLowerCase()} books`}</h2><button className="primary-action" onClick={() => setAdding(true)}><Plus size={14} /> Add book</button></div>}
@@ -248,9 +281,54 @@ function MoneyPage() {
     .map((item, idx) => ({ name: item, amount: rangeExpenses.filter(entry => entry.category === item).reduce((sum, entry) => sum + entry.amount, 0), color: spendingColors[idx % spendingColors.length] }))
     .filter(item => item.amount > 0)
   const rangeSpentTotal = categoryTotals.reduce((sum, item) => sum + item.amount, 0)
+  const moneySeries = useMemo(() => {
+    const base = new Date(`${todayStr}T12:00:00`)
+    if (spendingRange === 'year') {
+      const spendPts = Array.from({ length: 12 }, (_, idx) => {
+        const d = new Date(base.getFullYear(), base.getMonth() - 11 + idx, 1)
+        const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-`
+        return {
+          label: d.toLocaleDateString('en-US', { month: 'short' }),
+          value: entries.filter(e => e.kind === 'Expense' && e.date.startsWith(prefix)).reduce((s, e) => s + e.amount, 0),
+        }
+      })
+      const incPts = Array.from({ length: 12 }, (_, idx) => {
+        const d = new Date(base.getFullYear(), base.getMonth() - 11 + idx, 1)
+        const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-`
+        return {
+          label: d.toLocaleDateString('en-US', { month: 'short' }),
+          value: entries.filter(e => e.kind === 'Income' && e.date.startsWith(prefix)).reduce((s, e) => s + e.amount, 0),
+        }
+      })
+      return { spendPts, incPts }
+    }
+    const dayCount = spendingRange === 'week' ? 7 : 30
+    const spendPts = Array.from({ length: dayCount }, (_, idx) => {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - (dayCount - 1 - idx))
+      const key = toDateKey(d)
+      return {
+        label: spendingRange === 'week' ? d.toLocaleDateString('en-US', { weekday: 'short' }) : String(d.getDate()),
+        value: entries.filter(e => e.kind === 'Expense' && e.date === key).reduce((s, e) => s + e.amount, 0),
+      }
+    })
+    const incPts = Array.from({ length: dayCount }, (_, idx) => {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - (dayCount - 1 - idx))
+      const key = toDateKey(d)
+      return {
+        label: spendingRange === 'week' ? d.toLocaleDateString('en-US', { weekday: 'short' }) : String(d.getDate()),
+        value: entries.filter(e => e.kind === 'Income' && e.date === key).reduce((s, e) => s + e.amount, 0),
+      }
+    })
+    return { spendPts, incPts }
+  }, [entries, spendingRange, todayStr])
+  const rangeIncomeTotal = moneySeries.incPts.reduce((s, p) => s + p.value, 0)
   return <section className="money-page">
     <div className="money-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> FINANCE</span><h1>Money<span className="title-period">.</span></h1></div><div className="money-hero-actions"><button className="money-import-button" onClick={() => screenshotInput.current?.click()}><ImageUp size={15} /> Import screenshot</button><input ref={screenshotInput} className="money-screenshot-input" type="file" accept="image/*" onChange={event => { void importScreenshot(event.target.files?.[0]); event.currentTarget.value = '' }} /><button className="primary-action" onClick={() => setAdding(value => !value)}><Plus size={15} /> Add transaction</button></div></div>
     <article className="panel piggy-card"><div className="piggy-copy"><span className="section-kicker">BALANCE</span><h2>{currency(trackedBalance)}</h2><div className="piggy-meter"><span style={{ width: `${piggyFill}%` }} /></div>{budget > 0 && <small>{Math.round(piggyFill)}% of monthly budget</small>}</div><SavingsJar percent={piggyFill} label={`Savings jar progress ${Math.round(piggyFill)} percent`} /></article>
+    <div className="module-charts-row">
+      <DailyMetricChart kicker="DAILY SPENDING" title="Expenses" stat={currency(rangeSpentTotal)} data={moneySeries.spendPts} color="#ef4444" prefix="₹" seriesLabel="Spent" emptyLabel="No expenses recorded" />
+      <DailyMetricChart kicker="DAILY INCOME" title="Income" stat={currency(rangeIncomeTotal)} data={moneySeries.incPts} color="#22c55e" prefix="₹" seriesLabel="Income" emptyLabel="No income recorded" />
+    </div>
     <section className="money-import panel"><div className="money-import-heading"><span className="money-import-icon"><ImageUp size={17} /></span><div><span className="section-kicker">OCR IMPORT</span><h3>Screenshot import</h3></div></div><div className="money-import-body"><button className="money-dropzone" type="button" onClick={() => screenshotInput.current?.click()} disabled={ocrBusy}><ImageUp size={19} /><strong>{screenshotUrl ? 'Change screenshot' : 'Upload screenshot'}</strong><small>PNG · JPG · WebP</small></button>{screenshotUrl && <img className="money-screenshot-preview" src={screenshotUrl} alt="Selected transaction screenshot preview" />}</div>{ocrBusy && <div className="ocr-progress"><span className="ocr-spinner" /> {ocrStatus}</div>}{ocrStatus && !ocrBusy && <p className="ocr-status" role="status">{ocrStatus}</p>}{ocrText && !ocrBusy && <details className="ocr-text-details"><summary>Edit extracted text</summary><textarea aria-label="Text read from screenshot" value={ocrText} onChange={event => setOcrText(event.target.value)} rows={5} /><button className="health-secondary" type="button" onClick={parseAgain}>Parse again</button></details>}{drafts.length > 0 && <div className="ocr-review"><div className="ocr-review-heading"><div><span className="section-kicker">REVIEW</span><p>{drafts.filter(draft => draft.selected).length} selected</p></div><button className="save-button" type="button" onClick={saveDetected}>Save selected <ArrowRight size={14} /></button></div><div className="ocr-draft-list">{drafts.map(draft => <div className="ocr-draft-row" key={draft.id}><input type="checkbox" checked={draft.selected} aria-label={`Include ${draft.label}`} onChange={event => setDrafts(current => current.map(item => item.id === draft.id ? { ...item, selected: event.target.checked } : item))} /><input aria-label="Transaction description" value={draft.label} onChange={event => setDrafts(current => current.map(item => item.id === draft.id ? { ...item, label: event.target.value } : item))} /><input aria-label="Transaction amount" type="number" min="1" value={draft.amount} onChange={event => setDrafts(current => current.map(item => item.id === draft.id ? { ...item, amount: Number(event.target.value) } : item))} /><select aria-label="Transaction type" value={draft.kind} onChange={event => setDrafts(current => current.map(item => item.id === draft.id ? { ...item, kind: event.target.value as MoneyEntry['kind'] } : item))}><option>Expense</option><option>Income</option></select><input aria-label="Transaction date" type="date" value={draft.date} onChange={event => setDrafts(current => current.map(item => item.id === draft.id ? { ...item, date: event.target.value } : item))} /></div>)}</div></div>}</section>
     <div className="money-summary-grid"><article className="panel money-stat"><span className="section-kicker">INCOME</span><strong>{currency(income)}</strong><small>This month</small><span className="money-stat-icon income-mark"><ArrowUpRight size={16} strokeWidth={1.8} /></span></article><article className="panel money-stat"><span className="section-kicker">SPENT</span><strong>{currency(spent)}</strong><small>This month</small><span className="money-stat-icon spend-mark"><ArrowDownRight size={16} strokeWidth={1.8} /></span></article><article className="panel money-stat"><span className="section-kicker">REMAINING</span><strong>{currency(remaining)}</strong><small>{budget ? `of ${currency(budget)}` : 'No budget set'}</small><span className="money-stat-icon budget-mark"><Wallet size={15} strokeWidth={1.8} /></span></article></div>
     <div className="money-content-grid"><article className="panel budget-panel"><div className="panel-heading"><div><span className="section-kicker">BUDGET</span><h3>Monthly limit</h3></div><Wallet size={19} className="money-wallet-icon" /></div>{budget > 0 && <><div className="budget-progress-meta"><span>Spent</span><strong>{Math.min(100, Math.round(spent / budget * 100))}%</strong></div><div className="money-progress"><span style={{ width: `${Math.min(100, spent / budget * 100)}%` }} /></div><div className="budget-remaining-line"><span>{currency(remaining)} left</span><span>Monthly</span></div></>}<form className="budget-form" onSubmit={saveBudget}><label htmlFor="monthly-budget">Budget (₹)</label><div><input id="monthly-budget" type="number" min="0" value={budgetDraft} onChange={event => setBudgetDraft(event.target.value)} placeholder={budget ? String(budget) : 'Amount'} /><button className="health-primary" type="submit">{budget ? 'Update' : 'Set'}</button></div></form></article><article className="panel spending-panel"><div className="chart-panel-head"><div><span className="section-kicker">CATEGORIES</span><h3>Spending</h3></div><RangeFilter value={spendingRange} onChange={setSpendingRange} label="Spending chart range" /></div>{categoryTotals.length ? <div className="donut-layout"><div className="donut-chart-box"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={categoryTotals} dataKey="amount" nameKey="name" innerRadius={54} outerRadius={80} paddingAngle={3} stroke="none">{categoryTotals.map(entry => <Cell key={entry.name} fill={entry.color} />)}</Pie><Tooltip formatter={(value) => [currency(Number(value)), 'Spent']} contentStyle={{ background: 'var(--tooltip-bg)', border: '1px solid var(--tooltip-border)', borderRadius: 12, color: 'var(--tooltip-ink)', fontSize: 12 }} /></PieChart></ResponsiveContainer><div className="donut-center-label"><strong>{currency(rangeSpentTotal)}</strong><small>total</small></div></div><div className="donut-legend">{categoryTotals.map(item => <div className="donut-legend-row" key={item.name}><span className="donut-legend-swatch" style={{ background: item.color }} /><span className="donut-legend-name">{item.name}</span><span className="donut-legend-val">{currency(item.amount)} ({Math.round(item.amount / Math.max(1, rangeSpentTotal) * 100)}%)</span></div>)}</div></div> : <div className="spending-empty"><span className="empty-icon-badge"><Wallet size={18} strokeWidth={1.75} /></span><p>No expenses yet</p></div>}</article></div>
@@ -303,7 +381,8 @@ function HealthPage({ water, setWater, sleep, setSleep, movement, wellnessLogs, 
         const rows = wellnessLogs.filter(log => log.date.startsWith(prefix))
         const avgSleep = rows.length ? Number((rows.reduce((sum, row) => sum + row.sleep, 0) / rows.length).toFixed(1)) : 0
         const totalMove = rows.reduce((sum, row) => sum + row.movement, 0)
-        return { label: d.toLocaleDateString('en-US', { month: 'short' }), sleep: avgSleep, minutes: totalMove }
+        const avgWater = rows.length ? Number((rows.reduce((sum, row) => sum + (row.water ?? 0), 0) / rows.length).toFixed(1)) : 0
+        return { label: d.toLocaleDateString('en-US', { month: 'short' }), sleep: avgSleep, minutes: totalMove, water: avgWater }
       })
     }
     const dayCount = range === 'week' ? 7 : 30
@@ -315,9 +394,11 @@ function HealthPage({ water, setWater, sleep, setSleep, movement, wellnessLogs, 
         label: range === 'week' ? d.toLocaleDateString('en-US', { weekday: 'short' }) : String(d.getDate()),
         sleep: log?.sleep ?? 0,
         minutes: log?.movement ?? 0,
+        water: log?.water ?? (key === getToday() ? water : 0),
       }
     })
-  }, [wellnessLogs, range])
+  }, [wellnessLogs, range, water])
+  const waterSeries = chartData.map(pt => ({ label: pt.label, value: pt.water }))
   return <section className="health-page">
     <div className="health-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> HEALTH</span><h1>Health<span className="title-period">.</span></h1></div><ProgressRing percent={healthScore} size={86} stroke={8} from="#facc15" to="#facc15" label={`Today's care score: ${healthScore}%`}><span className="progress-ring-value" style={{ fontSize: 18 }}>{healthScore}%</span></ProgressRing></div>
     <div className="health-cards">
@@ -325,8 +406,9 @@ function HealthPage({ water, setWater, sleep, setSleep, movement, wellnessLogs, 
       <article className="panel health-card rest-card"><div className="health-card-head"><span className="health-icon rest-icon"><Moon size={18} /></span><span className="section-kicker">SLEEP</span></div><h2>Sleep</h2><div className="sleep-value"><strong>{sleep.toFixed(1)}</strong><span>hrs</span></div><input aria-label="Hours of sleep last night" className="sleep-slider" type="range" min="0" max="12" step="0.5" value={sleep} onChange={event => setSleep(Number(event.target.value))} /><div className="sleep-scale"><span>0h</span><span>12h</span></div><small className="health-footnote">Target: {sleepGoal}h</small></article>
       <article className="panel health-card movement-card"><div className="health-card-head"><span className="health-icon movement-icon"><Footprints size={18} /></span><span className="section-kicker">ACTIVITY</span></div><h2>Movement</h2><div className="movement-value"><strong>{movement}</strong><span>min</span><ProgressRing percent={Math.min(100, (movement / movementGoal) * 100)} size={54} stroke={6} from="#ef4444" to="#facc15" label={`Movement progress ${Math.min(100, Math.round((movement / movementGoal) * 100))}%`}><Activity size={18} /></ProgressRing></div><div className="health-progress-track"><span style={{ width: `${Math.min(movement / movementGoal, 1) * 100}%` }} /></div><div className="health-action-row"><span className="health-footnote">{movement >= movementGoal ? 'Goal reached' : `${movementGoal - movement}m left`}</span><button className="health-primary" onClick={addMovement}><Plus size={14} /> 10 min</button></div></article>
     </div>
-    <div className="chart-panel-head" style={{ marginTop: 18 }}><div><span className="section-kicker">TRENDS</span><h3 style={{ margin: '4px 0 0', fontSize: 18, color: 'var(--ink)' }}>Sleep &amp; exercise</h3></div><RangeFilter value={range} onChange={setRange} label="Health chart range" /></div>
-    <div className="dual-health-charts">
+    <div className="chart-panel-head" style={{ marginTop: 18 }}><div><span className="section-kicker">TRENDS</span><h3 style={{ margin: '4px 0 0', fontSize: 'calc(18px * var(--ls-text-scale, 1))', color: 'var(--ink)' }}>Water, sleep &amp; exercise</h3></div><RangeFilter value={range} onChange={setRange} label="Health chart range" /></div>
+    <div className="dual-health-charts is-triple">
+      <DailyMetricChart kicker="HYDRATION" title="Water" stat={`${water}/8 today`} data={waterSeries} color="#0ea5e9" unit="glasses" seriesLabel="Water" domainMax={8} emptyLabel="No water logs" />
       <article className="panel health-week-panel"><div className="panel-heading"><div><span className="section-kicker">SLEEP</span><h3>Hours</h3></div><span className="health-icon rest-icon"><Moon size={17} /></span></div><div className="health-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}><defs><linearGradient id="sleepGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#facc15" stopOpacity={0.35} /><stop offset="100%" stopColor="#facc15" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} /><YAxis tickLine={false} axisLine={false} tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} domain={[0, 12]} /><Tooltip contentStyle={{ background: 'var(--tooltip-bg)', border: '1px solid var(--tooltip-border)', borderRadius: 12, color: 'var(--tooltip-ink)', fontSize: 12 }} formatter={(value) => [`${value} hrs`, 'Sleep']} /><Area type="monotone" dataKey="sleep" stroke="#facc15" strokeWidth={2.5} fill="url(#sleepGrad)" /></AreaChart></ResponsiveContainer></div></article>
       <article className="panel health-week-panel"><div className="panel-heading"><div><span className="section-kicker">EXERCISE</span><h3>Minutes</h3></div><span className="health-icon movement-icon"><Activity size={17} /></span></div><div className="health-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} /><YAxis tickLine={false} axisLine={false} tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} /><Tooltip contentStyle={{ background: 'var(--tooltip-bg)', border: '1px solid var(--tooltip-border)', borderRadius: 12, color: 'var(--tooltip-ink)', fontSize: 12 }} formatter={(value) => [`${value} min`, 'Exercise']} /><Bar dataKey="minutes" fill="#facc15" radius={[6, 6, 2, 2]} maxBarSize={26} /></BarChart></ResponsiveContainer></div></article>
     </div>
@@ -408,7 +490,7 @@ function App() {
   const [tasks, setTasks] = useState<Task[]>(() => readSaved('lifesync-tasks', initialTasks))
   const [reminders, setReminders] = useState<DailyReminder[]>(() => readSaved('lifesync-daily-reminders', []))
   useEffect(() => { saveLocal('lifesync-daily-reminders', reminders) }, [reminders])
-  const { permission: alertPermission, enableAlerts, sendTestAlert, activeAlert, dismissAlert } = useReminderAlerts(tasks, reminders)
+  const { permission: alertPermission, enableAlerts, activeAlert, dismissAlert } = useReminderAlerts(tasks, reminders)
   const { canPrompt: canInstallApp, install: installApp } = usePwaInstall()
   const addReminder = (titleText: string, remTime: string) => {
     setReminders(current =>
@@ -428,6 +510,7 @@ function App() {
   }
   const [habits, setHabits] = useState<Habit[]>(() => readSaved('lifesync-habits', initialHabits))
   const [wellnessLogs, setWellnessLogs] = useState<WellnessLog[]>(() => readSaved('lifesync-wellness', []))
+  const [readingLogs, setReadingLogs] = useState<Record<string, number>>(() => readSaved('lifesync-reading-logs', {}))
   const [waterCount, setWaterCount] = useState<number>(() => {
     const saved = readSaved<{ date: string; count: number }>('lifesync-water', { date: '', count: 0 })
     return saved.date === getToday() ? saved.count : 0
@@ -569,7 +652,18 @@ function App() {
     if (!saveLocal('lifesync-habits', habits)) queueMicrotask(() => setStorageWarning('Your browser storage is full — recent habit changes may not be saved.'))
   }, [habits])
   useEffect(() => { saveLocal('lifesync-wellness', wellnessLogs) }, [wellnessLogs])
-  useEffect(() => { saveLocal('lifesync-water', { date: getToday(), count: waterCount }) }, [waterCount])
+  useEffect(() => { saveLocal('lifesync-reading-logs', readingLogs) }, [readingLogs])
+  useEffect(() => {
+    const key = getToday()
+    saveLocal('lifesync-water', { date: key, count: waterCount })
+    queueMicrotask(() => setWellnessLogs(current => {
+      const existing = current.find(log => log.date === key)
+      if (existing && existing.water === waterCount) return current
+      if (existing) return current.map(log => log.date === key ? { ...log, water: waterCount } : log)
+      if (waterCount === 0) return current
+      return [...current, { date: key, sleep: 0, movement: 0, water: waterCount }]
+    }))
+  }, [waterCount])
   useEffect(() => {
     if (!mood) return
     const key = getToday()
@@ -807,7 +901,20 @@ function App() {
           />
           <Route path="/plans" element={<PlansPage tasks={tasks} habits={habits} toggleTask={toggleTask} toggleHabitDate={toggleHabitDate} openAddTask={openAddTask} openEditTask={openEditTask} deleteTask={deleteTask} onAddHabit={openAddHabit} openEditHabit={openEditHabit} deleteHabit={deleteHabit} />} />
           <Route path="/health" element={<HealthPage water={waterCount} setWater={setWaterCount} sleep={todayWellness.sleep} setSleep={sleep => updateWellness({ sleep })} movement={todayWellness.movement} wellnessLogs={wellnessLogs} addMovement={() => updateWellness({ movement: todayWellness.movement + 10 })} mood={mood} setActive={setActive} />} />
-          <Route path="/library" element={<LibraryPage />} />
+          <Route
+            path="/library"
+            element={
+              <LibraryPage
+                readingLogs={readingLogs}
+                onRecordPages={delta =>
+                  setReadingLogs(prev => {
+                    const key = getToday()
+                    return { ...prev, [key]: Math.max(0, (prev[key] ?? 0) + delta) }
+                  })
+                }
+              />
+            }
+          />
           <Route path="/money" element={<MoneyPage />} />
           <Route path="/vision" element={<VisionBoardPage />} />
           <Route
@@ -826,7 +933,6 @@ function App() {
                 deleteReminder={deleteReminder}
                 permission={alertPermission}
                 onEnableAlerts={enableAlerts}
-                onTestAlert={sendTestAlert}
               />
             }
           />
@@ -835,7 +941,7 @@ function App() {
           <Route path="/friends" element={<ConnectionsPage setActive={setActive} />} />
           <Route path="/pinterest" element={<PinterestHubPage setActive={setActive} />} />
           <Route path="/worlds" element={<WorldsPage worldTheme={worldTheme} onSelectWorld={setWorldTheme} totalXp={totalXp} habitsDone={doneHabits} habitsTotal={habits.length} />} />
-          <Route path="/analytics" element={<AnalyticsPage tasks={tasks} habits={habits} movement={todayWellness.movement} entries={readSaved('lifesync-money-entries', [])} books={readSaved('lifesync-library-books', [])} moodHistory={moodHistory} todayKey={today} todayMood={mood} />} />
+          <Route path="/analytics" element={<AnalyticsPage tasks={tasks} habits={habits} movement={todayWellness.movement} wellnessLogs={wellnessLogs} entries={readSaved('lifesync-money-entries', [])} books={readSaved('lifesync-library-books', [])} readingLogs={readingLogs} moodHistory={moodHistory} todayKey={today} todayMood={mood} />} />
           <Route
             path="/settings"
             element={
@@ -867,22 +973,20 @@ function App() {
         <span className="reminder-alert-icon"><BellRing size={16} strokeWidth={2} /></span>
         <div className="reminder-alert-copy">
           <strong>{activeAlert.title}</strong>
-          <small>{activeAlert.time} · {activeAlert.kind === 'task' ? 'Task due' : activeAlert.kind === 'reminder' ? 'Reminder' : 'Test'}</small>
+          <small>{activeAlert.time} · {activeAlert.kind === 'task' ? 'Task due' : 'Reminder'}</small>
         </div>
         <div className="reminder-alert-actions">
-          {activeAlert.id !== undefined && activeAlert.kind !== 'test' && (
-            <button
-              type="button"
-              className="reminder-alert-done"
-              onClick={() => {
-                if (activeAlert.kind === 'task' && activeAlert.id !== undefined) toggleTask(activeAlert.id)
-                else if (activeAlert.kind === 'reminder' && activeAlert.id !== undefined) toggleReminder(activeAlert.id)
-                dismissAlert()
-              }}
-            >
-              Done
-            </button>
-          )}
+          <button
+            type="button"
+            className="reminder-alert-done"
+            onClick={() => {
+              if (activeAlert.kind === 'task') toggleTask(activeAlert.id)
+              else toggleReminder(activeAlert.id)
+              dismissAlert()
+            }}
+          >
+            Done
+          </button>
           <button type="button" className="reminder-alert-close" onClick={dismissAlert} aria-label="Dismiss alert">
             <X size={15} />
           </button>

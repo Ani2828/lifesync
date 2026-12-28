@@ -35,7 +35,7 @@
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -55,7 +55,7 @@
   padding: 1px 6px;
   border-radius: 999px;
   background: rgba(128, 118, 108, 0.18);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
 }
 
 .jd-mode-tabs button.is-active .jd-tab-count {
@@ -100,7 +100,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -118,7 +118,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 .jd-ink-dots {
@@ -149,7 +149,7 @@
   border: 1px solid var(--yellow-border);
   background: var(--yellow-soft);
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -246,12 +246,12 @@
   border: 1px solid #dfd3c0;
   background: #fffdf9;
   color: #2b211c;
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 .jd-today-pill {
   padding: 0 9px !important;
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 700;
   background: #b8292f !important;
   border-color: #b8292f !important;
@@ -279,7 +279,7 @@
 
 .jd-date-hero small {
   color: #776558;
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
 }
 
 .jd-left-section {
@@ -327,7 +327,7 @@
   border: 1px solid #dfd3c0;
   background: #fffdf9;
   color: #5b4a40;
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -366,7 +366,7 @@
   border: 1px solid #d9cbb6;
   background: #f5ede0;
   color: #3a2d26;
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -408,7 +408,7 @@
 }
 
 .jd-archive-list span {
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
   font-weight: 700;
   color: #9e2a2f;
   white-space: nowrap;
@@ -418,13 +418,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
 }
 
 .jd-muted-small {
   color: #847264;
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   line-height: 1.4;
 }
 
@@ -495,7 +495,7 @@
   border-bottom: 1px solid rgba(130, 114, 96, 0.22);
   outline: none;
   background: transparent;
-  font-size: 28px;
+  font-size: calc(28px * var(--ls-text-scale, 1));
   font-weight: 600;
   margin-bottom: 8px;
 }
@@ -514,7 +514,7 @@
   outline: none;
   resize: none;
   background: transparent;
-  font-size: 16.5px;
+  font-size: calc(16.5px * var(--ls-text-scale, 1));
   line-height: 32px;
 }
 
@@ -526,7 +526,7 @@
   padding-top: 10px;
   border-top: 1px solid rgba(130, 114, 96, 0.18);
   color: #7c6b5e;
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 .jd-clear-link {
@@ -536,7 +536,7 @@
   border: 0;
   background: transparent;
   color: #8f2429;
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -591,7 +591,7 @@
   border-radius: 50%;
   background: transparent;
   color: #fff;
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   cursor: pointer;
 }
 
@@ -649,7 +649,7 @@
   flex-direction: column;
   gap: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
 }
 
@@ -662,7 +662,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-family: inherit;
   box-sizing: border-box;
 }
@@ -687,7 +687,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -739,7 +739,7 @@
   padding: 6px 8px;
   border-radius: 8px;
   background: var(--surface-alt);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   color: var(--ink);
 }
 
@@ -766,7 +766,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
 }
 
 /* Composer Preview */
@@ -872,7 +872,7 @@
 }
 
 .jd-note-quote p {
-  font-size: 16px !important;
+  font-size: calc(16px * var(--ls-text-scale, 1)) !important;
   font-style: italic;
 }
 
@@ -918,7 +918,7 @@
   align-items: center;
   gap: 5px;
   color: #847264;
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
 }
 
 /* Format 6: Index Card */
@@ -991,7 +991,7 @@
 }
 
 .jd-note-cat {
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1021,13 +1021,13 @@
 
 .jd-note h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: calc(18px * var(--ls-text-scale, 1));
   line-height: 1.25;
 }
 
 .jd-note p {
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--ls-text-scale, 1));
   line-height: 1.5;
   white-space: pre-wrap;
   padding-right: 26px;
@@ -1036,7 +1036,7 @@
 .jd-note-date {
   margin-top: auto;
   padding-top: 6px;
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
   opacity: 0.58;
 }
 
@@ -1054,7 +1054,7 @@
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--ls-text-scale, 1));
   line-height: 1.35;
 }
 
@@ -1152,7 +1152,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -1188,7 +1188,7 @@
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -1214,7 +1214,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--muted);
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -1260,7 +1260,7 @@
 
 .jd-pin-tile span {
   padding: 6px 8px;
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1303,7 +1303,7 @@
 
 .jd-upload-zone small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
 }
 
 .jd-or-line {
@@ -1311,7 +1311,7 @@
   align-items: center;
   gap: 10px;
   color: var(--subtle);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -1342,7 +1342,7 @@
   outline: none;
   background: transparent;
   color: var(--ink);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
 }
 
 .jd-url-preview {
@@ -1353,7 +1353,7 @@
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface-alt);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   color: var(--muted);
 }
 
@@ -1370,7 +1370,7 @@
   border-radius: 9px;
   background: var(--red-soft);
   color: var(--red-deep);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 /* Responsive Mobile Layout */
@@ -1409,7 +1409,7 @@
   .jd-mode-tabs button {
     justify-content: center;
     padding: 7px 6px;
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--ls-text-scale, 1));
     gap: 4px;
   }
   .jd-tab-count {
@@ -1430,11 +1430,11 @@
     left: 22px;
   }
   .jd-entry-title {
-    font-size: 22px;
+    font-size: calc(22px * var(--ls-text-scale, 1));
   }
   .jd-entry-body {
     min-height: 300px;
-    font-size: 15px;
+    font-size: calc(15px * var(--ls-text-scale, 1));
   }
   .jd-row-2 {
     grid-template-columns: minmax(0, 1fr);

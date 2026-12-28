@@ -493,7 +493,7 @@
 .brand {
   font-family: var(--font-editorial);
   font-weight: 700;
-  font-size: 21px;
+  font-size: calc(21px * var(--ls-text-scale, 1));
   letter-spacing: -0.02em;
 }
 
@@ -546,7 +546,7 @@
   color: var(--ink);
   font-family: var(--font-editorial);
   font-weight: 700;
-  font-size: 20px;
+  font-size: calc(20px * var(--ls-text-scale, 1));
 }
 
 .xp-card .xp-row span {
@@ -715,7 +715,7 @@
   }
 
   .breadcrumb strong {
-    font-size: 13px;
+    font-size: calc(13px * var(--ls-text-scale, 1));
   }
 
   .top-actions {
@@ -833,7 +833,7 @@
   border-radius: 10px;
   background: var(--ink);
   color: var(--surface);
-  font-size: 13px;
+  font-size: calc(13px * var(--ls-text-scale, 1));
   font-weight: 700;
   text-decoration: none;
 }
@@ -872,7 +872,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ls-text-scale, 1));
 }
 
 .notif-head button {
@@ -915,18 +915,18 @@
 }
 
 .notif-item span {
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 600;
 }
 
 .notif-item small {
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   color: var(--muted);
 }
 
 .notif-empty {
   margin: 4px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   color: var(--muted);
 }
 
@@ -953,7 +953,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
   text-align: left;
@@ -969,7 +969,7 @@
 }
 
 .search-result-row small {
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -987,7 +987,7 @@
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
-  font-size: 14px;
+  font-size: calc(14px * var(--ls-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   transition: background 0.16s ease, border-color 0.16s ease;
@@ -1004,7 +1004,7 @@
   gap: 12px;
   margin: 14px 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1027,7 +1027,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1106,13 +1106,13 @@
 .pin-add-head h2 {
   margin: 4px 0 2px;
   font-family: var(--font-editorial);
-  font-size: 24px;
+  font-size: calc(24px * var(--ls-text-scale, 1));
   color: var(--ink);
 }
 
 .pin-add-head p {
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   color: var(--muted);
 }
 
@@ -1132,7 +1132,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -1145,11 +1145,11 @@
   background: var(--surface-alt);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--ls-text-scale, 1));
 }
 
 .pin-add-fields small {
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 400;
   color: var(--muted);
 }
@@ -1182,12 +1182,12 @@
 }
 
 .pin-upload-drop strong {
-  font-size: 13px;
+  font-size: calc(13px * var(--ls-text-scale, 1));
 }
 
 .pin-upload-drop small,
 .pin-upload-drop span {
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   color: var(--muted);
 }
 
@@ -1221,7 +1221,7 @@
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
@@ -1254,7 +1254,7 @@
   border-radius: 8px;
   background: rgba(20, 18, 18, 0.82);
   color: #fff;
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   text-decoration: none;
 }
@@ -1270,13 +1270,13 @@
   padding: 12px;
   text-align: center;
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 .pin-broken-img small {
   max-width: 190px;
   color: var(--subtle);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   line-height: 1.35;
 }
 
@@ -1290,7 +1290,7 @@
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -1316,7 +1316,7 @@
   border: 1px solid var(--yellow-border);
   background: var(--yellow-soft);
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   line-height: 1.4;
 }
 
@@ -1326,7 +1326,7 @@
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -1357,7 +1357,7 @@
   gap: 3px;
   color: var(--muted);
   background: var(--surface-alt);
-  font-size: 9px;
+  font-size: calc(9px * var(--ls-text-scale, 1));
 }
 
 @media (max-width: 640px) {
@@ -1379,7 +1379,7 @@
   border: 1px solid var(--red-border);
   background: var(--red-soft);
   color: var(--red-deep);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   transition: background 0.14s ease, transform 0.14s ease;
@@ -1419,69 +1419,6 @@ html {
 
 body {
   font-size: calc(14px * var(--ls-text-scale, 1));
-}
-
-:root[data-text-scaled="true"] .nav-item {
-  font-size: calc(13px * var(--ls-text-scale, 1));
-}
-
-:root[data-text-scaled="true"] .welcome-section h1,
-:root[data-text-scaled="true"] .page-intro h1,
-:root[data-text-scaled="true"] .health-hero h1,
-:root[data-text-scaled="true"] .library-hero h1,
-:root[data-text-scaled="true"] .money-hero h1,
-:root[data-text-scaled="true"] .growth-hero h1,
-:root[data-text-scaled="true"] .reminders-hero h1,
-:root[data-text-scaled="true"] .connections-hero h1,
-:root[data-text-scaled="true"] .analytics-hero h1,
-:root[data-text-scaled="true"] .pinterest-hub-hero h1,
-:root[data-text-scaled="true"] .settings-hero h1 {
-  font-size: calc(36px * var(--ls-text-scale, 1));
-}
-
-:root[data-text-scaled="true"] .panel-heading h3,
-:root[data-text-scaled="true"] .insight-heading h3,
-:root[data-text-scaled="true"] .visual-card-head h3,
-:root[data-text-scaled="true"] .settings-card-head h2 {
-  font-size: calc(18px * var(--ls-text-scale, 1));
-}
-
-:root[data-text-scaled="true"] .panel-heading p,
-:root[data-text-scaled="true"] .welcome-section p,
-:root[data-text-scaled="true"] .page-intro p,
-:root[data-text-scaled="true"] .health-hero p,
-:root[data-text-scaled="true"] .money-hero p,
-:root[data-text-scaled="true"] .library-hero p,
-:root[data-text-scaled="true"] .growth-hero p,
-:root[data-text-scaled="true"] .analytics-hero p,
-:root[data-text-scaled="true"] .settings-hero p,
-:root[data-text-scaled="true"] .task-details strong,
-:root[data-text-scaled="true"] .habit-details strong,
-:root[data-text-scaled="true"] .world-info-col p,
-:root[data-text-scaled="true"] .world-step {
-  font-size: calc(13px * var(--ls-text-scale, 1));
-  line-height: 1.48;
-}
-
-:root[data-text-scaled="true"] .task-details small,
-:root[data-text-scaled="true"] .habit-details small,
-:root[data-text-scaled="true"] .stat-caption,
-:root[data-text-scaled="true"] .stat-foot,
-:root[data-text-scaled="true"] .section-kicker,
-:root[data-text-scaled="true"] .eyebrow {
-  font-size: calc(10.5px * var(--ls-text-scale, 1));
-}
-
-:root[data-text-scaled="true"] .stat-value {
-  font-size: calc(28px * var(--ls-text-scale, 1));
-}
-
-:root[data-text-scaled="true"] .primary-action,
-:root[data-text-scaled="true"] .health-primary,
-:root[data-text-scaled="true"] .health-secondary,
-:root[data-text-scaled="true"] .save-button,
-:root[data-text-scaled="true"] .cancel-button {
-  font-size: calc(12.5px * var(--ls-text-scale, 1));
 }
 
 /* Gentle extra personality for Retro Funk theme */
@@ -1545,7 +1482,7 @@ body {
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--ls-text-scale, 1));
   line-height: 1.5;
 }
 
@@ -1555,12 +1492,12 @@ body {
   background: var(--surface-alt);
   border: 1px solid var(--line);
   color: var(--red-deep);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 .settings-setup-note {
   color: var(--subtle);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 .settings-auth-form {
@@ -1587,12 +1524,12 @@ body {
 
 .settings-account-meta strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: calc(14px * var(--ls-text-scale, 1));
 }
 
 .settings-account-meta small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--ls-text-scale, 1));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1614,7 +1551,7 @@ body {
   border: 1px solid var(--red-border);
   background: var(--red-soft);
   color: var(--red-deep);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--ls-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
   transition: background 0.14s ease, border-color 0.14s ease;
@@ -1632,7 +1569,7 @@ body {
   gap: 7px;
   margin: 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--ls-text-scale, 1));
   line-height: 1.45;
 }
 
@@ -1670,14 +1607,14 @@ body {
 .connection-signin-copy h2 {
   margin: 6px 0 6px;
   font-family: var(--font-editorial);
-  font-size: 24px;
+  font-size: calc(24px * var(--ls-text-scale, 1));
   color: var(--ink);
 }
 
 .connection-signin-copy p {
   margin: 0 0 14px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ls-text-scale, 1));
   line-height: 1.55;
   max-width: 600px;
 }
@@ -1702,7 +1639,7 @@ body {
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -1732,7 +1669,7 @@ body {
   border: 0;
   background: transparent;
   color: var(--red-deep);
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
   font-weight: 700;
   cursor: pointer;
 }
@@ -1802,7 +1739,7 @@ body {
 .share-modal-sub {
   margin: 0 0 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   line-height: 1.5;
 }
 
@@ -1818,7 +1755,7 @@ body {
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -1840,7 +1777,7 @@ body {
   border: 1px solid var(--line);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--ls-text-scale, 1));
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -1911,7 +1848,7 @@ body {
   background: var(--yellow-soft);
   border: 1px solid var(--yellow-border);
   color: var(--yellow-deep);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--ls-text-scale, 1));
   font-weight: 600;
   line-height: 1.4;
 }

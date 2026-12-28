@@ -422,7 +422,7 @@ export default function PlansPage({
                 <table className="habit-month-table">
                   <thead>
                     <tr>
-                      <th className="habit-sticky month-habit-heading">YOUR RITUALS</th>
+                      <th className="habit-sticky month-habit-heading">HABITS</th>
                       {monthKeys.map((key, index) => (
                         <th
                           key={key}

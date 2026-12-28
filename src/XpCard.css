@@ -1,11 +1,11 @@
 /* Clean Red, Yellow, Black & White styling for LifeSync XP Card (flat, no rainbow gradient) */
 .xp-card{position:relative;display:flex;align-items:center;gap:16px;margin:16px 24px 0;padding:16px 20px;border-radius:20px;color:#fff;background:#141416;border:1px solid #2e2e36;border-left:5px solid #ef4444;box-shadow:0 4px 16px rgba(0,0,0,.22)}
-.xp-flower{font-size:24px;width:46px;height:46px;display:grid;place-items:center;background:#222226;border:1px solid #3a3a42;border-radius:50%;animation:xp-pop .4s ease-out}
+.xp-flower{font-size: calc(24px * var(--ls-text-scale, 1));width:46px;height:46px;display:grid;place-items:center;background:#222226;border:1px solid #3a3a42;border-radius:50%;animation:xp-pop .4s ease-out}
 .xp-body{flex:1;min-width:0}
-.xp-row{display:flex;justify-content:space-between;font-size:18px}
+.xp-row{display:flex;justify-content:space-between;font-size: calc(18px * var(--ls-text-scale, 1))}
 .xp-track{height:10px;margin:8px 0;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
 .xp-track div{height:100%;border-radius:99px;background:#facc15;transition:width .5s ease}
-.xp-burst{position:fixed;left:50%;bottom:18%;z-index:100;padding:12px 22px;border-radius:99px;background:#facc15;color:#111113;font-weight:800;font-size:20px;pointer-events:none;animation:xp-pop .35s ease-out}
+.xp-burst{position:fixed;left:50%;bottom:18%;z-index:100;padding:12px 22px;border-radius:99px;background:#facc15;color:#111113;font-weight:800;font-size: calc(20px * var(--ls-text-scale, 1));pointer-events:none;animation:xp-pop .35s ease-out}
 .xp-burst i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:#ef4444;animation:xp-fly .8s ease-out forwards}
 .xp-burst i:nth-child(even){background:#facc15}
 @keyframes xp-pop{0%{transform:scale(.7)}70%{transform:scale(1.08)}}

@@ -305,7 +305,7 @@ a:focus-visible {
   border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--ink);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 700;
 }
 
@@ -787,7 +787,7 @@ a:focus-visible {
 
 .task-details strong {
   color: var(--ink);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
 }
 
 .task-done .task-details strong {
@@ -796,7 +796,7 @@ a:focus-visible {
 
 .task-details small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   gap: 6px;
 }
 
@@ -816,7 +816,7 @@ a:focus-visible {
 .priority-pill {
   border-radius: var(--radius-pill);
   font-weight: 700;
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   padding: 4px 9px;
 }
 
@@ -886,7 +886,7 @@ a:focus-visible {
 
 .mood-option small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
   font-weight: 600;
   white-space: normal;
   text-align: center;
@@ -902,7 +902,7 @@ a:focus-visible {
   border-radius: 12px;
   color: var(--muted);
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-style: italic;
 }
 
@@ -935,7 +935,7 @@ a:focus-visible {
   color: var(--ink);
   font-weight: 700;
   height: 30px;
-  font-size: 11px;
+  font-size: calc(11px * var(--ls-text-scale, 1));
 }
 
 .water-buttons button:hover:not(:disabled) {
@@ -980,7 +980,7 @@ a:focus-visible {
 
 .habit-details strong {
   color: var(--ink);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
 }
 
 .habit-complete .habit-details strong {
@@ -989,7 +989,7 @@ a:focus-visible {
 
 .habit-details small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--ls-text-scale, 1));
 }
 
 .habit-week i {
@@ -1531,7 +1531,7 @@ a:focus-visible {
 .money-form-grid label,
 .goal-form-fields label {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 600;
 }
 
@@ -1649,7 +1649,7 @@ textarea::placeholder {
   background: var(--yellow-soft);
   border: 1px solid var(--yellow-border);
   color: var(--ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--ls-text-scale, 1));
   font-weight: 500;
 }
 
@@ -1677,14 +1677,14 @@ textarea::placeholder {
 
 .state-card h1 {
   margin: 0;
-  font-size: 26px;
+  font-size: calc(26px * var(--ls-text-scale, 1));
   font-weight: 800;
   color: var(--ink);
 }
 
 .state-card p {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--ls-text-scale, 1));
   line-height: 1.6;
   color: var(--muted);
 }
@@ -1694,7 +1694,7 @@ textarea::placeholder {
   border-radius: 10px;
   background: var(--surface-alt);
   color: var(--red-deep);
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   max-width: 100%;
   word-break: break-word;
 }
@@ -1723,7 +1723,7 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 24px;
+  font-size: calc(24px * var(--ls-text-scale, 1));
   color: var(--ink);
 }
 
@@ -1741,7 +1741,7 @@ textarea::placeholder {
 .loading-caption {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--ls-text-scale, 1));
   font-weight: 600;
 }
 
@@ -1829,7 +1829,7 @@ footer span {
 
   .bookverse-open,
   .bookverse-sync-button {
-    font-size: 12px;
+    font-size: calc(12px * var(--ls-text-scale, 1));
   }
 
   .bookverse-open svg {
@@ -1910,7 +1910,7 @@ footer span {
   gap: 6px;
   min-height: 36px;
   padding: 0 15px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ls-text-scale, 1));
   font-weight: 700;
 }
 

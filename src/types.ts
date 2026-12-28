@@ -15,7 +15,7 @@ export type Habit = {
 }
 
 export type Mood = { icon: string; label: string }
-export type WellnessLog = { date: string; sleep: number; movement: number }
+export type WellnessLog = { date: string; sleep: number; movement: number; water?: number }
 
 export type ReadingBook = {
   id: number
