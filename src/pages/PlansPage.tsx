@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { HabitPixelsCard, TasksPixelsCard } from '../components/visuals/AnnualTrackersHub'
 import { getToday, nextId, readSaved, saveLocal, toDateKey } from '../utils/storage'
 import type { GoalPlan, Habit, Task } from '../types'
 
@@ -625,10 +626,14 @@ export default function PlansPage({
                   </tbody>
                 </table>
                 {taskProgressRows.length === 0 && (
-                  <p className="insight-empty">Your task progress will appear here as you plan and complete things.</p>
+                  <p className="insight-empty">No task progress yet</p>
                 )}
               </div>
             </article>
+          </div>
+          <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <HabitPixelsCard habits={habits} onToggleHabitDate={toggleHabitDate} />
+            <TasksPixelsCard tasks={tasks} />
           </div>
         </>
       )}

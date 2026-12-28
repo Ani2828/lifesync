@@ -27,6 +27,7 @@ import { compressImageFile } from '../utils/imageUtils'
 import { VisionStickerSvg } from '../components/vision/VisionStickers'
 import { FONT_FAMILY_CSS, type VisionFontFamily } from '../components/vision/visionTypes'
 import StickerPickerModal from '../components/journal/StickerPickerModal'
+import { DreamsPixelsCard, GratitudePixelsCard } from '../components/visuals/AnnualTrackersHub'
 import type {
   DiaryPlacedSticker,
   GrowthNote,
@@ -1316,6 +1317,11 @@ export default function JournalGrowthPage({
           )}
         </div>
       )}
+
+      <div className="analytics-all-charts" style={{ marginTop: 18 }}>
+        <GratitudePixelsCard />
+        <DreamsPixelsCard />
+      </div>
 
       {pickerTarget && (
         <StickerPickerModal

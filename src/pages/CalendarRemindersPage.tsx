@@ -27,6 +27,7 @@ import {
   YAxis,
 } from 'recharts'
 import ProgressRing from '../components/visuals/ProgressRing'
+import { TasksPixelsCard, TimePixelsCard } from '../components/visuals/AnnualTrackersHub'
 import {
   buildGoogleCalendarUrl,
   buildGoogleReminderUrl,
@@ -660,6 +661,10 @@ export default function CalendarRemindersPage({
           )}
         </article>
       </div>
+
+      {/* Annual Year in Pixels Trackers */}
+      <TimePixelsCard />
+      <TasksPixelsCard tasks={tasks} />
     </section>
   )
 }

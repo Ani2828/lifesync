@@ -13,6 +13,7 @@ import {
   YAxis,
 } from 'recharts'
 import DailyMetricChart, { type DailyMetricPoint } from '../components/visuals/DailyMetricChart'
+import AnnualTrackersHub from '../components/visuals/AnnualTrackersHub'
 import HabitHeatmap from '../components/visuals/HabitHeatmap'
 import MoodCalendar from '../components/visuals/MoodCalendar'
 import ProgressRing from '../components/visuals/ProgressRing'
@@ -40,6 +41,7 @@ export default function AnalyticsPage({
   moodHistory,
   todayKey,
   todayMood,
+  onToggleHabitDate,
 }: {
   tasks: Task[]
   habits: Habit[]
@@ -51,6 +53,7 @@ export default function AnalyticsPage({
   moodHistory: Record<string, string>
   todayKey: string
   todayMood: string
+  onToggleHabitDate?: (habitId: number, dateKey: string) => void
 }) {
   const [range, setRange] = useState<ChartRange>('month')
   const today = getToday()
@@ -519,6 +522,19 @@ export default function AnalyticsPage({
         <HabitHeatmap habits={habits} />
         <MoodCalendar history={moodHistory} todayKey={todayKey} todayMood={todayMood} />
       </div>
+
+      {/* Unified Year in Pixels Tracker Hub (all 11 modules) */}
+      <AnnualTrackersHub
+        tasks={tasks}
+        habits={habits}
+        wellnessLogs={wellnessLogs}
+        entries={entries}
+        readingLogs={readingLogs}
+        moodHistory={moodHistory}
+        todayKey={todayKey}
+        todayMood={todayMood}
+        onToggleHabitDate={onToggleHabitDate}
+      />
     </section>
   )
 }
