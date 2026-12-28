@@ -19,6 +19,7 @@ import MoodCalendar from '../components/visuals/MoodCalendar'
 import ProgressRing from '../components/visuals/ProgressRing'
 import RangeFilter, { type ChartRange } from '../components/visuals/RangeFilter'
 import { getToday, toDateKey } from '../utils/storage'
+import { useStepsTracker } from '../hooks/useStepsTracker'
 import type { Habit, MoneyEntry, ReadingBook, Task, WellnessLog } from '../types'
 
 const SPENDING_COLORS = ['#ef4444', '#facc15', '#52525b', '#991b1b', '#ca8a04', '#a1a1aa']
@@ -56,6 +57,7 @@ export default function AnalyticsPage({
   onToggleHabitDate?: (habitId: number, dateKey: string) => void
 }) {
   const [range, setRange] = useState<ChartRange>('month')
+  const { map: stepsMap } = useStepsTracker()
   const today = getToday()
   const month = today.slice(0, 7)
 
@@ -114,6 +116,7 @@ export default function AnalyticsPage({
     const spending: DailyMetricPoint[] = []
     const income: DailyMetricPoint[] = []
     const pages: DailyMetricPoint[] = []
+    const steps: DailyMetricPoint[] = []
 
     for (const b of buckets) {
       tasksDone.push({
@@ -154,10 +157,16 @@ export default function AnalyticsPage({
         0,
       )
       pages.push({ label: b.label, value: pTotal })
+
+      const sTotal = Object.entries(stepsMap).reduce(
+        (sum, [dateKey, entry]) => (b.match(dateKey) ? sum + (entry?.value ?? 0) : sum),
+        0,
+      )
+      steps.push({ label: b.label, value: sTotal })
     }
 
-    return { tasksDone, habitsDone, water, sleep, exercise, spending, income, pages }
-  }, [buckets, tasks, habits, wellnessLogs, entries, readingLogs])
+    return { tasksDone, habitsDone, water, sleep, exercise, spending, income, pages, steps }
+  }, [buckets, tasks, habits, wellnessLogs, entries, readingLogs, stepsMap])
 
   const rangeStart = useMemo(() => {
     const d = new Date(`${today}T12:00:00`)
@@ -182,6 +191,7 @@ export default function AnalyticsPage({
   const totalTasksRange = series.tasksDone.reduce((sum, p) => sum + p.value, 0)
   const totalHabitsRange = series.habitsDone.reduce((sum, p) => sum + p.value, 0)
   const totalExerciseRange = series.exercise.reduce((sum, p) => sum + p.value, 0)
+  const totalStepsRange = series.steps.reduce((sum, p) => sum + p.value, 0)
   const waterActiveDays = series.water.filter(p => p.value > 0)
   const avgWater = waterActiveDays.length
     ? (waterActiveDays.reduce((sum, p) => sum + p.value, 0) / waterActiveDays.length).toFixed(1)
@@ -365,6 +375,18 @@ export default function AnalyticsPage({
           seriesLabel="Exercise"
           emptyLabel="No movement logs yet"
         />
+        <div className="dmc-span-full">
+          <DailyMetricChart
+            kicker="STEPS"
+            title="Daily steps"
+            stat={`${totalStepsRange.toLocaleString('en-IN')} steps`}
+            data={series.steps}
+            color="#38bdf8"
+            unit="steps"
+            seriesLabel="Steps"
+            emptyLabel="No steps recorded in range"
+          />
+        </div>
       </div>
 
       {/* Category Donuts & Books Progress */}

@@ -4,7 +4,7 @@ import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BellRing, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown,
   Circle, Clock3, Download, Droplets, Flame, Flower2, Heart, Home, Layers, Menu, Plus, RefreshCw,
   Search, SlidersHorizontal, Sprout, Sun, Target, Trash2, Users, Wallet, X, Images,
-  Pencil, ChartNoAxesCombined, Activity, Moon, Footprints, ImageUp,
+  Pencil, ChartNoAxesCombined, Activity, Moon, ImageUp,
 } from 'lucide-react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import ConnectionsPage from './ConnectionsPage'
@@ -16,6 +16,7 @@ import SavingsJar from './components/visuals/SavingsJar'
 import MoodGlyph from './components/visuals/MoodGlyph'
 import ReadingBookshelf from './components/visuals/ReadingBookshelf'
 import DailyMetricChart from './components/visuals/DailyMetricChart'
+import StepsCard from './components/visuals/StepsCard'
 import {
   MoodPixelsCard,
   ReadingPixelsCard,
@@ -37,6 +38,7 @@ import JournalGrowthPage from './pages/JournalGrowthPage'
 import SettingsPage from './pages/SettingsPage'
 import { useReminderAlerts } from './hooks/useReminderAlerts'
 import { usePwaInstall } from './hooks/usePwaInstall'
+import { ingestAndroidStepParams, useStepsTracker } from './hooks/useStepsTracker'
 import { THEME_PRESETS, clampTextSize, isThemePresetId } from './utils/themes'
 import { PAGE_ROUTES, ROUTE_TO_PAGE, getToday, nextId, readSaved, saveLocal, toDateKey } from './utils/storage'
 import type {
@@ -378,10 +380,11 @@ function HealthPage({ water, setWater, sleep, setSleep, movement, wellnessLogs, 
   addMovement: () => void; mood: string; setActive: (page: string) => void
 }) {
   const [range, setRange] = useState<ChartRange>('week')
+  const { map: stepsMap, goal: stepGoal, setGoal: setStepGoal, todaySteps, addTodaySteps, setDaySteps, todayKey, sensorStatus } = useStepsTracker()
   const waterGoal = 8
   const movementGoal = 30
   const sleepGoal = 8
-  const healthScore = Math.round(([Math.min(water / waterGoal, 1), Math.min(movement / movementGoal, 1), Math.min(sleep / sleepGoal, 1)].reduce((sum, value) => sum + value, 0) / 3) * 100)
+  const healthScore = Math.round(([Math.min(water / waterGoal, 1), Math.min(movement / movementGoal, 1), Math.min(sleep / sleepGoal, 1), Math.min(todaySteps / Math.max(1, stepGoal), 1)].reduce((sum, value) => sum + value, 0) / 4) * 100)
   const chartData = useMemo(() => {
     const now = new Date()
     if (range === 'year') {
@@ -392,7 +395,8 @@ function HealthPage({ water, setWater, sleep, setSleep, movement, wellnessLogs, 
         const avgSleep = rows.length ? Number((rows.reduce((sum, row) => sum + row.sleep, 0) / rows.length).toFixed(1)) : 0
         const totalMove = rows.reduce((sum, row) => sum + row.movement, 0)
         const avgWater = rows.length ? Number((rows.reduce((sum, row) => sum + (row.water ?? 0), 0) / rows.length).toFixed(1)) : 0
-        return { label: d.toLocaleDateString('en-US', { month: 'short' }), sleep: avgSleep, minutes: totalMove, water: avgWater }
+        const totalSteps = Object.entries(stepsMap).reduce((sum, [k, v]) => (k.startsWith(prefix) ? sum + (v?.value ?? 0) : sum), 0)
+        return { label: d.toLocaleDateString('en-US', { month: 'short' }), sleep: avgSleep, minutes: totalMove, water: avgWater, steps: totalSteps }
       })
     }
     const dayCount = range === 'week' ? 7 : 30
@@ -405,19 +409,23 @@ function HealthPage({ water, setWater, sleep, setSleep, movement, wellnessLogs, 
         sleep: log?.sleep ?? 0,
         minutes: log?.movement ?? 0,
         water: log?.water ?? (key === getToday() ? water : 0),
+        steps: stepsMap[key]?.value ?? 0,
       }
     })
-  }, [wellnessLogs, range, water])
+  }, [wellnessLogs, range, water, stepsMap])
   const waterSeries = chartData.map(pt => ({ label: pt.label, value: pt.water }))
+  const stepsSeries = chartData.map(pt => ({ label: pt.label, value: pt.steps }))
   return <section className="health-page">
     <div className="health-hero"><div><span className="eyebrow"><span className="eyebrow-line" /> HEALTH</span><h1>Health<span className="title-period">.</span></h1></div><ProgressRing percent={healthScore} size={86} stroke={8} from="#facc15" to="#facc15" label={`Today's care score: ${healthScore}%`}><span className="progress-ring-value" style={{ fontSize: 18 }}>{healthScore}%</span></ProgressRing></div>
-    <div className="health-cards">
+    <div className="health-cards is-quad">
+      <StepsCard steps={todaySteps} goal={stepGoal} sensorStatus={sensorStatus} onAdd={addTodaySteps} onSet={value => setDaySteps(todayKey, value)} onSetGoal={setStepGoal} />
       <article className="panel health-card hydration-card"><div className="health-card-head"><span className="health-icon"><Droplets size={18} /></span><span className="section-kicker">HYDRATION</span></div><div className="water-main" style={{ padding: '4px 0' }}><WaterGlass count={water} goal={waterGoal} /><div><h2>Water</h2><div className="health-progress-meta"><strong>{water} <small>/ {waterGoal}</small></strong><span>{water * 250} ml</span></div></div></div><div className="health-progress-track"><span style={{ width: `${Math.min(water / waterGoal, 1) * 100}%` }} /></div><div className="health-action-row"><button className="health-secondary" onClick={() => setWater(current => Math.max(0, current - 1))} disabled={water === 0}>−</button><button className="health-primary" onClick={() => setWater(current => Math.min(waterGoal, current + 1))} disabled={water >= waterGoal}><Plus size={14} /> Glass</button></div></article>
       <article className="panel health-card rest-card"><div className="health-card-head"><span className="health-icon rest-icon"><Moon size={18} /></span><span className="section-kicker">SLEEP</span></div><h2>Sleep</h2><div className="sleep-value"><strong>{sleep.toFixed(1)}</strong><span>hrs</span></div><input aria-label="Hours of sleep last night" className="sleep-slider" type="range" min="0" max="12" step="0.5" value={sleep} onChange={event => setSleep(Number(event.target.value))} /><div className="sleep-scale"><span>0h</span><span>12h</span></div><small className="health-footnote">Target: {sleepGoal}h</small></article>
-      <article className="panel health-card movement-card"><div className="health-card-head"><span className="health-icon movement-icon"><Footprints size={18} /></span><span className="section-kicker">ACTIVITY</span></div><h2>Movement</h2><div className="movement-value"><strong>{movement}</strong><span>min</span><ProgressRing percent={Math.min(100, (movement / movementGoal) * 100)} size={54} stroke={6} from="#ef4444" to="#facc15" label={`Movement progress ${Math.min(100, Math.round((movement / movementGoal) * 100))}%`}><Activity size={18} /></ProgressRing></div><div className="health-progress-track"><span style={{ width: `${Math.min(movement / movementGoal, 1) * 100}%` }} /></div><div className="health-action-row"><span className="health-footnote">{movement >= movementGoal ? 'Goal reached' : `${movementGoal - movement}m left`}</span><button className="health-primary" onClick={addMovement}><Plus size={14} /> 10 min</button></div></article>
+      <article className="panel health-card movement-card"><div className="health-card-head"><span className="health-icon movement-icon"><Activity size={18} /></span><span className="section-kicker">ACTIVITY</span></div><h2>Movement</h2><div className="movement-value"><strong>{movement}</strong><span>min</span><ProgressRing percent={Math.min(100, (movement / movementGoal) * 100)} size={54} stroke={6} from="#ef4444" to="#facc15" label={`Movement progress ${Math.min(100, Math.round((movement / movementGoal) * 100))}%`}><Activity size={18} /></ProgressRing></div><div className="health-progress-track"><span style={{ width: `${Math.min(movement / movementGoal, 1) * 100}%` }} /></div><div className="health-action-row"><span className="health-footnote">{movement >= movementGoal ? 'Goal reached' : `${movementGoal - movement}m left`}</span><button className="health-primary" onClick={addMovement}><Plus size={14} /> 10 min</button></div></article>
     </div>
-    <div className="chart-panel-head" style={{ marginTop: 18 }}><div><span className="section-kicker">TRENDS</span><h3 style={{ margin: '4px 0 0', fontSize: 'calc(18px * var(--ls-text-scale, 1))', color: 'var(--ink)' }}>Water, sleep &amp; exercise</h3></div><RangeFilter value={range} onChange={setRange} label="Health chart range" /></div>
-    <div className="dual-health-charts is-triple">
+    <div className="chart-panel-head" style={{ marginTop: 18 }}><div><span className="section-kicker">TRENDS</span><h3 style={{ margin: '4px 0 0', fontSize: 'calc(18px * var(--ls-text-scale, 1))', color: 'var(--ink)' }}>Steps, water, sleep &amp; exercise</h3></div><RangeFilter value={range} onChange={setRange} label="Health chart range" /></div>
+    <div className="dual-health-charts is-quad">
+      <DailyMetricChart kicker="STEPS" title="Steps" stat={`${todaySteps.toLocaleString('en-IN')} today`} data={stepsSeries} color="#38bdf8" unit="steps" seriesLabel="Steps" emptyLabel="No steps logged" />
       <DailyMetricChart kicker="HYDRATION" title="Water" stat={`${water}/8 today`} data={waterSeries} color="#0ea5e9" unit="glasses" seriesLabel="Water" domainMax={8} emptyLabel="No water logs" />
       <article className="panel health-week-panel"><div className="panel-heading"><div><span className="section-kicker">SLEEP</span><h3>Hours</h3></div><span className="health-icon rest-icon"><Moon size={17} /></span></div><div className="health-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}><defs><linearGradient id="sleepGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#facc15" stopOpacity={0.35} /><stop offset="100%" stopColor="#facc15" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} /><YAxis tickLine={false} axisLine={false} tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} domain={[0, 12]} /><Tooltip contentStyle={{ background: 'var(--tooltip-bg)', border: '1px solid var(--tooltip-border)', borderRadius: 12, color: 'var(--tooltip-ink)', fontSize: 12 }} formatter={(value) => [`${value} hrs`, 'Sleep']} /><Area type="monotone" dataKey="sleep" stroke="#facc15" strokeWidth={2.5} fill="url(#sleepGrad)" /></AreaChart></ResponsiveContainer></div></article>
       <article className="panel health-week-panel"><div className="panel-heading"><div><span className="section-kicker">EXERCISE</span><h3>Minutes</h3></div><span className="health-icon movement-icon"><Activity size={17} /></span></div><div className="health-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 5" vertical={false} /><XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} /><YAxis tickLine={false} axisLine={false} tick={{ fill: 'var(--chart-axis)', fontSize: 10 }} /><Tooltip contentStyle={{ background: 'var(--tooltip-bg)', border: '1px solid var(--tooltip-border)', borderRadius: 12, color: 'var(--tooltip-ink)', fontSize: 12 }} formatter={(value) => [`${value} min`, 'Exercise']} /><Bar dataKey="minutes" fill="#facc15" radius={[6, 6, 2, 2]} maxBarSize={26} /></BarChart></ResponsiveContainer></div></article>
@@ -577,6 +585,7 @@ function App() {
       routeAuthIfNeeded(next)
     }
     routeAuthIfNeeded(readSession())
+    ingestAndroidStepParams()
     window.addEventListener('lifesync:session-changed', syncSession)
     const unsubscribe = subscribeSyncStatus(setSyncState)
     return () => {

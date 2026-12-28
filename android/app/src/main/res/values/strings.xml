@@ -4,5 +4,6 @@
     <string name="launcher_name">LifeSync</string>
     <string name="shortcut_diary">Open Diary</string>
     <string name="shortcut_vision">Vision Board</string>
+    <string name="shortcut_steps">Step Counter</string>
     <string name="asset_statements" translatable="false">[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "web", "site": "https://lifesync-ten-swart.vercel.app" } }]</string>
 </resources>

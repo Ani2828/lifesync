@@ -10,6 +10,8 @@
   background: var(--surface);
   box-shadow: var(--shadow-card);
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .yp-head {

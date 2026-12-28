@@ -31,12 +31,12 @@ import {
   savePixelMap,
   sleepCategoryFor,
   spendingCategoryFor,
-  stepCategoryFor,
   waterCategoryFor,
   type PixelCellEntry,
   type YearPixelMap,
 } from '../../utils/yearTrackers'
 import type { Habit, MoneyEntry, Task, WellnessLog } from '../../types'
+import { useStepsTracker } from '../../hooks/useStepsTracker'
 
 export type TrackerTabId =
   | 'mood'
@@ -84,22 +84,18 @@ export function usePixelStore(storageKey: string) {
 /** Individual embeddable trackers so every module gets its own 12x31 heatmap cleanly. */
 
 export function StepsPixelsCard() {
-  const store = usePixelStore('lifesync-steps')
+  const { map, setDayEntry, clearDay } = useStepsTracker()
   return (
     <YearInPixelsGrid
       kicker="STEP TRACKER"
       title="Steps in pixels"
       icon={<Footprints size={18} strokeWidth={1.8} />}
       categories={STEP_PIXEL_CATEGORIES}
-      data={store.map}
+      data={map}
       valueLabel="Steps count"
       formatValue={v => `${v.toLocaleString()} steps`}
-      onSaveCell={(key, entry) => {
-        const count = entry.value ?? 0
-        const categoryId = entry.value !== undefined ? stepCategoryFor(count) : entry.categoryId
-        store.save(key, { ...entry, categoryId })
-      }}
-      onClearCell={store.clear}
+      onSaveCell={setDayEntry}
+      onClearCell={clearDay}
     />
   )
 }

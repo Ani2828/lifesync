@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
+        android:shortcutId="steps"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_steps">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="lifesync://steps"
+            android:targetClass="app.vercel.lifesync.twa.StepSyncActivity"
+            android:targetPackage="app.vercel.lifesync.twa" />
+    </shortcut>
+    <shortcut
         android:shortcutId="diary"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
@@ -8,7 +19,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:data="https://lifesync-ten-swart.vercel.app/journal"
-            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetClass="app.vercel.lifesync.twa.LifeSyncLauncherActivity"
             android:targetPackage="app.vercel.lifesync.twa" />
     </shortcut>
     <shortcut
@@ -19,7 +30,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:data="https://lifesync-ten-swart.vercel.app/vision"
-            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetClass="app.vercel.lifesync.twa.LifeSyncLauncherActivity"
             android:targetPackage="app.vercel.lifesync.twa" />
     </shortcut>
 </shortcuts>
