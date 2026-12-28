@@ -201,7 +201,8 @@
 .ls-stage-creature-wrap {
   position: absolute;
   left: 50%;
-  bottom: 66px;
+  bottom: 52px;
+  top: 46px;
   transform: translateX(-50%) translateZ(26px);
   display: flex;
   align-items: flex-end;
@@ -211,11 +212,11 @@
 }
 
 .ls-stage-model {
-  height: min(305px, 66vh);
-  max-height: 76%;
+  height: 100%;
+  max-height: 315px;
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.42));
+  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.4));
   animation: ls-model-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 

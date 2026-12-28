@@ -153,9 +153,11 @@ export default function GrowingWorldCard({
           <h3>{meta.name}</h3>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span className="ls-hud-pill is-coin tabular" style={{ padding: '5px 10px' }}>
-            <Coins size={12} /> {economy.balance.toLocaleString()}
-          </span>
+          {worldTheme !== 'dressup' && worldTheme !== 'creatures' && (
+            <span className="ls-hud-pill is-coin tabular" style={{ padding: '5px 10px' }}>
+              <Coins size={12} /> {economy.balance.toLocaleString()}
+            </span>
+          )}
           {onOpenSwitcher && (
             <button type="button" className="worlds-switch-btn" onClick={onOpenSwitcher}>
               Switch
