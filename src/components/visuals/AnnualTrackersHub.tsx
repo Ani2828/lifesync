@@ -35,7 +35,8 @@ import {
   type PixelCellEntry,
   type YearPixelMap,
 } from '../../utils/yearTrackers'
-import type { Habit, MoneyEntry, Task, WellnessLog } from '../../types'
+import type { GrowthNote, Habit, MoneyEntry, Task, WellnessLog } from '../../types'
+import { toDateKey } from '../../utils/storage'
 import { useStepsTracker } from '../../hooks/useStepsTracker'
 
 export type TrackerTabId =
@@ -100,15 +101,77 @@ export function StepsPixelsCard() {
   )
 }
 
-export function DreamsPixelsCard() {
+function readGrowthNotes(): GrowthNote[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem('lifesync-growth-notes') || '[]')
+    return Array.isArray(raw) ? (raw as GrowthNote[]) : []
+  } catch {
+    return []
+  }
+}
+
+function readWellnessLogsLocal(): WellnessLog[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem('lifesync-wellness') || '[]')
+    return Array.isArray(raw) ? (raw as WellnessLog[]) : []
+  } catch {
+    return []
+  }
+}
+
+function noteDateKey(note: GrowthNote): string {
+  if (note.entryDate && /^\d{4}-\d{2}-\d{2}$/.test(note.entryDate)) return note.entryDate
+  const d = new Date(note.createdAt || Date.now())
+  return toDateKey(d)
+}
+
+function classifyGratitudeCategory(note: GrowthNote): string {
+  const hay = `${note.category} ${note.title} ${note.text}`.toLowerCase()
+  if (/\b(family|mom|mother|dad|father|sister|brother|home|parent)\b/.test(hay)) return 'Family'
+  if (/\b(friend|buddy|team|coffee|call|hangout)\b/.test(hay)) return 'Friends'
+  if (/\b(health|walk|run|gym|sleep|water|workout|yoga|calm|rest)\b/.test(hay)) return 'Health'
+  if (/\b(work|study|exam|project|job|career|learn|code|class)\b/.test(hay)) return 'Work'
+  if (hay.includes('little joys') || hay.includes('gratitude') || hay.includes('smile')) return 'Little Things'
+  return 'Other'
+}
+
+function classifyDreamCategory(note: GrowthNote): string {
+  const hay = `${note.title} ${note.text} ${note.moodTag ?? ''}`.toLowerCase()
+  if (/\b(scary|nightmare|chase|fear|dark|fall|trapped)\b/.test(hay)) return 'Scary'
+  if (/\b(sad|cry|lost|miss|alone|grief)\b/.test(hay)) return 'Sad'
+  if (/\b(strange|weird|odd|flying|float|bizarre|surreal)\b/.test(hay)) return 'Strange'
+  if (/\b(happy|joy|love|laugh|peace|bright|warm|good)\b/.test(hay)) return 'Happy'
+  return 'No recall'
+}
+
+export function DreamsPixelsCard({ notes }: { notes?: GrowthNote[] }) {
   const store = usePixelStore('lifesync-dreams')
+  const merged = useMemo<YearPixelMap>(() => {
+    const source = notes ?? readGrowthNotes()
+    const out: YearPixelMap = { ...store.map }
+    for (const note of source) {
+      const isDream =
+        note.category.toLowerCase() === 'dream' ||
+        /\bdream(s|ed|t|ing)?\b/i.test(`${note.title} ${note.text}`)
+      if (!isDream) continue
+      const key = noteDateKey(note)
+      if (!out[key]) {
+        out[key] = {
+          categoryId: classifyDreamCategory(note),
+          note: note.title || note.text.slice(0, 80),
+        }
+      }
+    }
+    return out
+  }, [notes, store.map])
+
   return (
     <YearInPixelsGrid
       kicker="DREAM TRACKER"
       title="Dreams in pixels"
       icon={<CloudMoon size={18} strokeWidth={1.8} />}
       categories={DREAM_PIXEL_CATEGORIES}
-      data={store.map}
+      data={merged}
       notePlaceholder="Dream note (private)"
       onSaveCell={store.save}
       onClearCell={store.clear}
@@ -116,15 +179,31 @@ export function DreamsPixelsCard() {
   )
 }
 
-export function GratitudePixelsCard() {
+export function GratitudePixelsCard({ notes }: { notes?: GrowthNote[] }) {
   const store = usePixelStore('lifesync-gratitude')
+  const merged = useMemo<YearPixelMap>(() => {
+    const source = notes ?? readGrowthNotes()
+    const out: YearPixelMap = { ...store.map }
+    for (const note of source) {
+      if (note.category.toLowerCase() === 'dream') continue
+      const key = noteDateKey(note)
+      if (!out[key]) {
+        out[key] = {
+          categoryId: classifyGratitudeCategory(note),
+          note: note.title || note.text.slice(0, 80),
+        }
+      }
+    }
+    return out
+  }, [notes, store.map])
+
   return (
     <YearInPixelsGrid
       kicker="GRATITUDE TRACKER"
       title="Gratitude in pixels"
       icon={<Heart size={18} strokeWidth={1.8} />}
       categories={GRATITUDE_PIXEL_CATEGORIES}
-      data={store.map}
+      data={merged}
       notePlaceholder="Grateful for (private)"
       onSaveCell={store.save}
       onClearCell={store.clear}
@@ -132,15 +211,39 @@ export function GratitudePixelsCard() {
   )
 }
 
-export function TimePixelsCard() {
+export function TimePixelsCard({ wellnessLogs }: { wellnessLogs?: WellnessLog[] }) {
   const store = usePixelStore('lifesync-time-logs')
+  const merged = useMemo<YearPixelMap>(() => {
+    const logs = wellnessLogs ?? readWellnessLogsLocal()
+    const out: YearPixelMap = {}
+    for (const log of logs) {
+      if (log.movement > 0) {
+        out[log.date] = {
+          categoryId: 'Exercise',
+          value: Number((log.movement / 60).toFixed(1)),
+          note: `${log.movement} min movement`,
+        }
+      } else if (log.sleep > 0) {
+        out[log.date] = {
+          categoryId: 'Sleep',
+          value: log.sleep,
+          note: `${log.sleep}h sleep`,
+        }
+      }
+    }
+    for (const [dateKey, entry] of Object.entries(store.map)) {
+      out[dateKey] = entry
+    }
+    return out
+  }, [wellnessLogs, store.map])
+
   return (
     <YearInPixelsGrid
       kicker="TIME TRACKER"
       title="Time in pixels"
       icon={<Clock size={18} strokeWidth={1.8} />}
       categories={TIME_PIXEL_CATEGORIES}
-      data={store.map}
+      data={merged}
       valueLabel="Hours"
       formatValue={v => `${v}h`}
       notePlaceholder="Activity note"
@@ -373,24 +476,42 @@ export function MoodPixelsCard({
   moodHistory,
   todayKey,
   todayMood,
+  onSetMoodForDate,
 }: {
   moodHistory: Record<string, string>
   todayKey: string
   todayMood: string
+  onSetMoodForDate?: (dateKey: string, moodLabel: string) => void
 }) {
-  const store = usePixelStore('lifesync-mood-pixels')
+  const noteStore = usePixelStore('lifesync-mood-pixels')
   const merged = useMemo<YearPixelMap>(() => {
     const out: YearPixelMap = {}
+    // Seed any historical dates that only lived in lifesync-mood-pixels (never shadowing moodHistory).
+    for (const [dateKey, entry] of Object.entries(noteStore.map)) {
+      if (entry?.categoryId) {
+        out[dateKey] = {
+          categoryId: normalizeLegacyMood(entry.categoryId),
+          ...(entry.note ? { note: entry.note } : {}),
+        }
+      }
+    }
     for (const [dateKey, rawMood] of Object.entries(moodHistory)) {
       if (!rawMood) continue
-      out[dateKey] = { categoryId: normalizeLegacyMood(rawMood) }
+      const existingNote = out[dateKey]?.note
+      out[dateKey] = {
+        categoryId: normalizeLegacyMood(rawMood),
+        ...(existingNote ? { note: existingNote } : {}),
+      }
     }
-    if (todayMood) out[todayKey] = { categoryId: normalizeLegacyMood(todayMood) }
-    for (const [dateKey, entry] of Object.entries(store.map)) {
-      out[dateKey] = entry
+    if (todayMood) {
+      const existingNote = out[todayKey]?.note
+      out[todayKey] = {
+        categoryId: normalizeLegacyMood(todayMood),
+        ...(existingNote ? { note: existingNote } : {}),
+      }
     }
     return out
-  }, [moodHistory, todayKey, todayMood, store.map])
+  }, [moodHistory, todayKey, todayMood, noteStore.map])
 
   return (
     <YearInPixelsGrid
@@ -400,8 +521,18 @@ export function MoodPixelsCard({
       categories={MOOD_PIXEL_CATEGORIES}
       data={merged}
       notePlaceholder="Short note (private)"
-      onSaveCell={store.save}
-      onClearCell={store.clear}
+      onSaveCell={(dateKey, entry) => {
+        if (onSetMoodForDate) onSetMoodForDate(dateKey, entry.categoryId)
+        if (entry.note) {
+          noteStore.save(dateKey, { categoryId: entry.categoryId, note: entry.note })
+        } else {
+          noteStore.clear(dateKey)
+        }
+      }}
+      onClearCell={dateKey => {
+        if (onSetMoodForDate) onSetMoodForDate(dateKey, '')
+        noteStore.clear(dateKey)
+      }}
     />
   )
 }
@@ -416,6 +547,7 @@ export default function AnnualTrackersHub({
   todayKey,
   todayMood,
   onToggleHabitDate,
+  onSetMoodForDate,
   defaultTab = 'mood',
 }: {
   tasks: Task[]
@@ -427,6 +559,7 @@ export default function AnnualTrackersHub({
   todayKey: string
   todayMood: string
   onToggleHabitDate?: (habitId: number, dateKey: string) => void
+  onSetMoodForDate?: (dateKey: string, moodLabel: string) => void
   defaultTab?: TrackerTabId
 }) {
   const [tab, setTab] = useState<TrackerTabId>(defaultTab)
@@ -452,13 +585,20 @@ export default function AnnualTrackersHub({
         })}
       </div>
 
-      {tab === 'mood' && <MoodPixelsCard moodHistory={moodHistory} todayKey={todayKey} todayMood={todayMood} />}
+      {tab === 'mood' && (
+        <MoodPixelsCard
+          moodHistory={moodHistory}
+          todayKey={todayKey}
+          todayMood={todayMood}
+          onSetMoodForDate={onSetMoodForDate}
+        />
+      )}
       {tab === 'habit' && <HabitPixelsCard habits={habits} onToggleHabitDate={onToggleHabitDate} />}
       {tab === 'steps' && <StepsPixelsCard />}
       {tab === 'spending' && <SpendingPixelsCard entries={entries} />}
       {tab === 'gratitude' && <GratitudePixelsCard />}
       {tab === 'dream' && <DreamsPixelsCard />}
-      {tab === 'time' && <TimePixelsCard />}
+      {tab === 'time' && <TimePixelsCard wellnessLogs={wellnessLogs} />}
       {tab === 'water' && <WaterPixelsCard wellnessLogs={wellnessLogs} />}
       {tab === 'sleep' && <SleepPixelsCard wellnessLogs={wellnessLogs} />}
       {tab === 'reading' && <ReadingPixelsCard readingLogs={readingLogs} />}

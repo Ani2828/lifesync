@@ -40,6 +40,7 @@ import { useReminderAlerts } from './hooks/useReminderAlerts'
 import { usePwaInstall } from './hooks/usePwaInstall'
 import { ingestAndroidStepParams, useStepsTracker } from './hooks/useStepsTracker'
 import { THEME_PRESETS, clampTextSize, isThemePresetId } from './utils/themes'
+import { normalizeLegacyMood } from './utils/yearTrackers'
 import { PAGE_ROUTES, ROUTE_TO_PAGE, getToday, nextId, readSaved, saveLocal, toDateKey } from './utils/storage'
 import type {
   BookVerseBook,
@@ -371,8 +372,13 @@ const initialHabits: Habit[] = [
   { id: 4, name: 'Journal', description: 'Daily entry', completedDates: [] },
 ]
 const moods: Mood[] = [
-  { icon: 'low', label: 'Low' }, { icon: 'off', label: 'A little off' },
-  { icon: 'okay', label: 'Okay' }, { icon: 'good', label: 'Good' }, { icon: 'great', label: 'Great' },
+  { icon: 'joyful', label: 'Joyful' },
+  { icon: 'calm', label: 'Calm' },
+  { icon: 'excited', label: 'Excited' },
+  { icon: 'tired', label: 'Tired' },
+  { icon: 'anxious', label: 'Anxious' },
+  { icon: 'sad', label: 'Sad' },
+  { icon: 'angry', label: 'Angry' },
 ]
 function HealthPage({ water, setWater, sleep, setSleep, movement, wellnessLogs, addMovement, mood, setActive }: {
   water: number; setWater: (update: (current: number) => number) => void
@@ -540,9 +546,30 @@ function App() {
   })
   const [mood, setMood] = useState<string>(() => {
     const saved = readSaved<{ date: string; mood: string }>('lifesync-mood', { date: '', mood: '' })
-    return saved.date === getToday() ? saved.mood : ''
+    return saved.date === getToday() && saved.mood ? normalizeLegacyMood(saved.mood) : ''
   })
-  const [moodHistory, setMoodHistory] = useState<Record<string, string>>(() => readSaved('lifesync-mood-history', {}))
+  const [moodHistory, setMoodHistory] = useState<Record<string, string>>(() => {
+    const raw = readSaved<Record<string, string>>('lifesync-mood-history', {})
+    const normalized: Record<string, string> = {}
+    for (const [k, v] of Object.entries(raw)) {
+      if (v) normalized[k] = normalizeLegacyMood(v)
+    }
+    return normalized
+  })
+  const setMoodForDate = (dateKey: string, moodLabel: string) => {
+    const nextMood = moodLabel ? normalizeLegacyMood(moodLabel) : ''
+    setMoodHistory(prev => {
+      const next = { ...prev }
+      if (nextMood) next[dateKey] = nextMood
+      else delete next[dateKey]
+      saveLocal('lifesync-mood-history', next)
+      return next
+    })
+    if (dateKey === getToday()) {
+      setMood(nextMood)
+      saveLocal('lifesync-mood', { date: dateKey, mood: nextMood })
+    }
+  }
   const [totalXp, setTotalXp] = useState(0)
   const [productivityRange, setProductivityRange] = useState<ChartRange>('week')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -688,17 +715,6 @@ function App() {
       return [...current, { date: key, sleep: 0, movement: 0, water: waterCount }]
     }))
   }, [waterCount])
-  useEffect(() => {
-    if (!mood) return
-    const key = getToday()
-    saveLocal('lifesync-mood', { date: key, mood })
-    queueMicrotask(() => setMoodHistory(prev => {
-      if (prev[key] === mood) return prev
-      const next = { ...prev, [key]: mood }
-      saveLocal('lifesync-mood-history', next)
-      return next
-    }))
-  }, [mood])
   useEffect(() => {
     if (!undoItem) return
     const timer = window.setTimeout(() => setUndoItem(null), 6000)
@@ -904,7 +920,7 @@ function App() {
                     <button type="button" className="text-link" onClick={() => setActive('Plans')}>Planner <ArrowRight size={14} /></button>
                   </article>
 
-                  <article className="panel mood-panel"><div className="panel-heading"><div><span className="section-kicker">MOOD</span><h3>Check-in</h3></div><Heart className="mood-heart" size={19} /></div><div className="mood-options">{moods.map(item => <button type="button" key={item.label} className={`mood-option ${mood === item.label ? 'selected' : ''}`} onClick={() => setMood(item.label)} aria-pressed={mood === item.label}><MoodGlyph mood={item.label} size={26} /><small>{item.label}</small></button>)}</div>{mood && <div className="mood-note has-mood"><Check size={14} strokeWidth={2} /> {mood}</div>}</article>
+                  <article className="panel mood-panel"><div className="panel-heading"><div><span className="section-kicker">MOOD</span><h3>Check-in</h3></div><Heart className="mood-heart" size={19} /></div><div className="mood-options">{moods.map(item => <button type="button" key={item.label} className={`mood-option ${mood === item.label ? 'selected' : ''}`} onClick={() => setMoodForDate(today, mood === item.label ? '' : item.label)} aria-pressed={mood === item.label}><MoodGlyph mood={item.label} size={26} /><small>{item.label}</small></button>)}</div></article>
 
                   <article className="panel water-panel"><div className="panel-heading"><div><span className="section-kicker">HYDRATION</span><h3>Water</h3></div><span className="water-drop-icon"><Droplets size={19} /></span></div><div className="water-main"><WaterGlass count={waterCount} goal={8} /><div className="water-count"><strong>{waterCount}<span> / 8</span></strong><small>{waterCount * 250} ml</small><div className="water-buttons"><button type="button" onClick={() => setWaterCount(count => Math.max(0, count - 1))} disabled={waterCount === 0} aria-label="Remove a glass">−</button><button type="button" onClick={() => setWaterCount(count => Math.min(8, count + 1))} disabled={waterCount >= 8}><Plus size={15} /> Glass</button></div></div></div><div className="water-dots">{Array.from({ length: 8 }, (_, index) => <span key={index} className={index < waterCount ? 'filled' : ''} />)}<small>{waterCount * 250} ml</small></div></article>
 
@@ -920,7 +936,7 @@ function App() {
                 />
 
                 <section className="panel habits-panel"><div className="panel-heading"><div><span className="section-kicker">HABITS</span><h3>Daily habits</h3></div><div className="habit-heading-actions"><button type="button" className="add-button" onClick={openAddHabit} aria-label="Add a habit"><Plus size={18} /></button><div className="habit-summary"><span className="habit-summary-flower"><Flower2 size={18} strokeWidth={1.75} /></span><strong>{doneHabits}<small> / {habits.length}</small></strong></div></div></div><div className="habit-list">{habits.length === 0 && <div className="empty-habits"><span className="empty-icon-badge"><Sprout size={18} strokeWidth={1.75} /></span><p>No habits yet</p><button type="button" className="text-link" onClick={openAddHabit}><Plus size={14} /> Add habit</button></div>}{habits.map(habit => { const isComplete = habit.completedDates.includes(today); const currentStreak = streak(habit); return <div key={habit.id} className={`habit-item ${isComplete ? 'habit-complete' : ''}`}><button type="button" className="habit-toggle" onClick={() => toggleHabit(habit.id)} aria-pressed={isComplete}><span className="habit-check">{isComplete ? <Check size={15} /> : <span />}</span><span className="habit-details"><strong>{habit.name}</strong>{habit.description && <small>{habit.description}</small>}</span><span className="habit-week">{Array.from({ length: 7 }, (_, index) => { const d = new Date(); d.setDate(d.getDate() - 6 + index); return <i key={index} className={habit.completedDates.includes(toDateKey(d)) ? 'week-complete' : ''} /> })}</span><span className="habit-streak"><Flame size={14} /> {currentStreak}d</span><span className="habit-today">{isComplete ? 'Done' : 'Mark done'}</span></button><div className="habit-actions"><button type="button" onClick={() => openEditHabit(habit)} aria-label={`Edit habit ${habit.name}`}><Pencil size={14} /></button><button type="button" onClick={() => deleteHabit(habit.id)} aria-label={`Delete habit ${habit.name}`}><Trash2 size={14} /></button></div></div> })}</div></section>
-                <MoodPixelsCard moodHistory={moodHistory} todayKey={today} todayMood={mood} />
+                <MoodPixelsCard moodHistory={moodHistory} todayKey={today} todayMood={mood} onSetMoodForDate={setMoodForDate} />
               </>
             }
           />
@@ -966,7 +982,7 @@ function App() {
           <Route path="/friends" element={<ConnectionsPage setActive={setActive} />} />
           <Route path="/pinterest" element={<PinterestHubPage setActive={setActive} />} />
           <Route path="/worlds" element={<WorldsPage worldTheme={worldTheme} onSelectWorld={setWorldTheme} totalXp={totalXp} habitsDone={doneHabits} habitsTotal={habits.length} />} />
-          <Route path="/analytics" element={<AnalyticsPage tasks={tasks} habits={habits} movement={todayWellness.movement} wellnessLogs={wellnessLogs} entries={readSaved('lifesync-money-entries', [])} books={readSaved('lifesync-library-books', [])} readingLogs={readingLogs} moodHistory={moodHistory} todayKey={today} todayMood={mood} onToggleHabitDate={toggleHabitDate} />} />
+          <Route path="/analytics" element={<AnalyticsPage tasks={tasks} habits={habits} movement={todayWellness.movement} wellnessLogs={wellnessLogs} entries={readSaved('lifesync-money-entries', [])} books={readSaved('lifesync-library-books', [])} readingLogs={readingLogs} moodHistory={moodHistory} todayKey={today} todayMood={mood} onToggleHabitDate={toggleHabitDate} onSetMoodForDate={setMoodForDate} />} />
           <Route
             path="/settings"
             element={

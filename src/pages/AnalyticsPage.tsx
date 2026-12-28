@@ -19,16 +19,24 @@ import MoodCalendar from '../components/visuals/MoodCalendar'
 import ProgressRing from '../components/visuals/ProgressRing'
 import RangeFilter, { type ChartRange } from '../components/visuals/RangeFilter'
 import { getToday, toDateKey } from '../utils/storage'
+import { normalizeLegacyMood } from '../utils/yearTrackers'
 import { useStepsTracker } from '../hooks/useStepsTracker'
 import type { Habit, MoneyEntry, ReadingBook, Task, WellnessLog } from '../types'
 
 const SPENDING_COLORS = ['#ef4444', '#facc15', '#52525b', '#991b1b', '#ca8a04', '#a1a1aa']
 const MOOD_COLORS: Record<string, string> = {
-  Great: '#facc15',
-  Good: '#22c55e',
-  Okay: '#71717a',
-  'A little off': '#f97316',
-  Low: '#ef4444',
+  Joyful: '#fde047',
+  Calm: '#6ee7b7',
+  Excited: '#f9a8d4',
+  Sad: '#93c5fd',
+  Angry: '#fb923c',
+  Anxious: '#c4b5fd',
+  Tired: '#a1a1aa',
+  Great: '#fde047',
+  Good: '#6ee7b7',
+  Okay: '#a1a1aa',
+  'A little off': '#c4b5fd',
+  Low: '#93c5fd',
 }
 
 export default function AnalyticsPage({
@@ -43,6 +51,7 @@ export default function AnalyticsPage({
   todayKey,
   todayMood,
   onToggleHabitDate,
+  onSetMoodForDate,
 }: {
   tasks: Task[]
   habits: Habit[]
@@ -55,6 +64,7 @@ export default function AnalyticsPage({
   todayKey: string
   todayMood: string
   onToggleHabitDate?: (habitId: number, dateKey: string) => void
+  onSetMoodForDate?: (dateKey: string, moodLabel: string) => void
 }) {
   const [range, setRange] = useState<ChartRange>('month')
   const { map: stepsMap } = useStepsTracker()
@@ -207,7 +217,8 @@ export default function AnalyticsPage({
     const counts = new Map<string, number>()
     for (const [dateKey, value] of Object.entries(combined)) {
       if (!value || dateKey < rangeStart || dateKey > todayKey) continue
-      counts.set(value, (counts.get(value) ?? 0) + 1)
+      const normalized = normalizeLegacyMood(value)
+      counts.set(normalized, (counts.get(normalized) ?? 0) + 1)
     }
     return [...counts.entries()].map(([name, value]) => ({
       name,
@@ -556,6 +567,7 @@ export default function AnalyticsPage({
         todayKey={todayKey}
         todayMood={todayMood}
         onToggleHabitDate={onToggleHabitDate}
+        onSetMoodForDate={onSetMoodForDate}
       />
     </section>
   )

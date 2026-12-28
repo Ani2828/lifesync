@@ -2,13 +2,17 @@ import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import MoodGlyph from './MoodGlyph'
 
+import { normalizeLegacyMood } from '../../utils/yearTrackers'
+
 const moodClass = (label: string) => {
-  const key = label.toLowerCase()
-  if (key.includes('great')) return 'mood-great'
-  if (key.includes('good')) return 'mood-good'
-  if (key.includes('okay')) return 'mood-okay'
-  if (key.includes('off')) return 'mood-off'
-  return 'mood-low'
+  const norm = normalizeLegacyMood(label).toLowerCase()
+  if (norm === 'joyful') return 'mood-joyful'
+  if (norm === 'calm') return 'mood-calm'
+  if (norm === 'excited') return 'mood-excited'
+  if (norm === 'angry') return 'mood-angry'
+  if (norm === 'anxious') return 'mood-anxious'
+  if (norm === 'tired') return 'mood-tired'
+  return 'mood-sad'
 }
 
 const toKey = (date: Date) =>

@@ -95,7 +95,9 @@ const NOTE_TONES = [
 
 const NOTE_CATEGORIES = [
   'Little joys',
+  'Gratitude',
   'Daily reflection',
+  'Dream',
   'Things I’m learning',
   'For later',
   'Words to keep',
@@ -1319,8 +1321,8 @@ export default function JournalGrowthPage({
       )}
 
       <div className="analytics-all-charts" style={{ marginTop: 18 }}>
-        <GratitudePixelsCard />
-        <DreamsPixelsCard />
+        <GratitudePixelsCard notes={notes} />
+        <DreamsPixelsCard notes={notes} />
       </div>
 
       {pickerTarget && (

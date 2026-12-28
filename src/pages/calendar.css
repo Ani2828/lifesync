@@ -958,3 +958,49 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.mood-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mood-option {
+  min-width: 0;
+  padding: 8px 4px 7px;
+}
+
+.mood-option small {
+  font-size: calc(10px * var(--ls-text-scale, 1));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.dashboard,
+.analytics-page,
+.plans-page,
+.journal-page,
+.library-page,
+.money-page,
+.cal-page {
+  min-width: 0;
+}
+
+.dashboard > *,
+.analytics-page > *,
+.plans-page > *,
+.journal-page > *,
+.library-page > *,
+.money-page > *,
+.cal-page > * {
+  min-width: 0;
+}
+
+@media (max-width: 420px) {
+  .mood-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+

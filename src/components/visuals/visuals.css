@@ -511,11 +511,18 @@
   transform: scale(1.08);
 }
 
-.mood-cal-cell.mood-great { background: rgba(250, 204, 21, 0.26); border-color: #eab308; color: var(--ink); }
-.mood-cal-cell.mood-good { background: var(--line); border-color: var(--line); color: var(--ink); }
-.mood-cal-cell.mood-okay { background: var(--surface-alt); border-color: var(--line-strong); color: var(--ink); }
-.mood-cal-cell.mood-off { background: rgba(239, 68, 68, 0.16); border-color: var(--red-border); color: var(--ink); }
-.mood-cal-cell.mood-low { background: rgba(185, 28, 28, 0.24); border-color: #dc2626; color: var(--ink); }
+.mood-cal-cell.mood-great,
+.mood-cal-cell.mood-joyful { background: rgba(253, 224, 71, 0.42); border-color: #eab308; color: var(--ink); }
+.mood-cal-cell.mood-good,
+.mood-cal-cell.mood-calm { background: rgba(110, 231, 183, 0.36); border-color: #10b981; color: var(--ink); }
+.mood-cal-cell.mood-excited { background: rgba(249, 168, 212, 0.42); border-color: #ec4899; color: var(--ink); }
+.mood-cal-cell.mood-okay,
+.mood-cal-cell.mood-tired { background: rgba(161, 161, 170, 0.28); border-color: #71717a; color: var(--ink); }
+.mood-cal-cell.mood-off,
+.mood-cal-cell.mood-anxious { background: rgba(196, 181, 253, 0.42); border-color: #8b5cf6; color: var(--ink); }
+.mood-cal-cell.mood-angry { background: rgba(251, 146, 60, 0.36); border-color: #ea580c; color: var(--ink); }
+.mood-cal-cell.mood-low,
+.mood-cal-cell.mood-sad { background: rgba(147, 197, 253, 0.42); border-color: #3b82f6; color: var(--ink); }
 
 .mood-cal-summary {
   display: flex;
