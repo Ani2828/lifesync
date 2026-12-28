@@ -13,6 +13,7 @@ import {
   Share2,
   Target,
   Trash2,
+  User,
   UserPlus,
   Users,
 } from 'lucide-react'
@@ -22,8 +23,8 @@ import {
   hasSyncConsent,
   isSupabaseConfigured,
   readSession,
-  respondToFriendRequest,
   subscribeSyncStatus,
+  respondToFriendRequest,
   type FriendRequest,
   type Friendship,
   type LifeSyncProfile,
@@ -31,6 +32,15 @@ import {
   type SyncState,
 } from './lib/supabase'
 import ShareInviteModal, { type ShareInvitePayload } from './components/ShareInviteModal'
+import {
+  buildSafeSnapshot,
+  DEFAULT_PROFILE_VISIBILITY,
+  FriendProfileModal,
+  MyProfileModal,
+  type ProfileSnapshotData,
+  type ProfileVisibility,
+  type SharedProfileRow,
+} from './components/FriendProfileModal'
 
 type PendingRequest = FriendRequest & { profile?: LifeSyncProfile }
 type GroupActivity = {
@@ -65,6 +75,44 @@ const localDate = () => {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
 }
 
+function readLocalProfileStats(sharedGoalsCount: number): ProfileSnapshotData {
+  const todayKey = localDate()
+  const xpMap = saved<Record<string, number>>('lifesync-xp', {})
+  const xp = Object.values(xpMap).reduce((sum, n) => sum + (Number.isFinite(n) ? n : 0), 0)
+  const level = Math.floor(xp / 100) + 1
+  const worldTheme = saved<string>('lifesync-world-theme', 'lotus')
+  const habits = saved<Array<{ completedDates?: string[] }>>('lifesync-habits', [])
+  const bestStreak = habits.reduce((best, h) => {
+    const dates = new Set(h.completedDates ?? [])
+    let s = 0
+    const d = new Date()
+    while (dates.has(new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10))) {
+      s += 1
+      d.setDate(d.getDate() - 1)
+    }
+    return Math.max(best, s)
+  }, 0)
+  const stepsMap = saved<Record<string, { value?: number }>>('lifesync-steps', {})
+  const stepsToday = stepsMap[todayKey]?.value ?? 0
+  const moodSaved = saved<{ date?: string; mood?: string }>('lifesync-mood', {})
+  const moodToday = moodSaved.date === todayKey ? moodSaved.mood || '' : ''
+  const books = saved<unknown[]>('lifesync-library-books', [])
+  const tasks = saved<Array<{ date?: string; done?: boolean }>>('lifesync-tasks', [])
+  const tasksDoneToday = tasks.filter(t => t.date === todayKey && t.done).length
+  return {
+    xp,
+    level,
+    worldTheme,
+    habitsCount: habits.length,
+    bestStreak,
+    stepsToday,
+    moodToday,
+    booksCount: books.length,
+    tasksDoneToday,
+    sharedGoalsCount,
+  }
+}
+
 export default function ConnectionsPage({
   setActive,
 }: {
@@ -93,9 +141,20 @@ export default function ConnectionsPage({
   const [activityDate, setActivityDate] = useState(localDate())
   const [goalTitle, setGoalTitle] = useState('')
   const [goalTarget, setGoalTarget] = useState(7)
-  const [shareActivity, setShareActivity] = useState(false)
-  const [shareGoal, setShareGoal] = useState(false)
+  const [shareActivity, setShareActivity] = useState(true)
+  const [shareGoal, setShareGoal] = useState(true)
   const [sharePayload, setSharePayload] = useState<ShareInvitePayload | null>(null)
+
+  const [myProfileOpen, setMyProfileOpen] = useState(false)
+  const [viewingFriend, setViewingFriend] = useState<LifeSyncProfile | null>(null)
+  const [friendProfiles, setFriendProfiles] = useState<Record<string, SharedProfileRow>>({})
+  const [profileTableMissing, setProfileTableMissing] = useState(false)
+  const [savingProfile, setSavingProfile] = useState(false)
+  const [myBio, setMyBio] = useState<string>(() => saved<{ bio?: string }>('lifesync-profile-sharing', {}).bio ?? '')
+  const [myVisibility, setMyVisibility] = useState<ProfileVisibility>(() => ({
+    ...DEFAULT_PROFILE_VISIBILITY,
+    ...(saved<{ visibility?: Partial<ProfileVisibility> }>('lifesync-profile-sharing', {}).visibility ?? {}),
+  }))
 
   const configured = isSupabaseConfigured()
   const userId = session?.user.id || ''
@@ -122,6 +181,7 @@ export default function ConnectionsPage({
       setFriends([])
       setIncoming([])
       setOutgoing([])
+      setFriendProfiles({})
       return
     }
     let active = true
@@ -182,6 +242,39 @@ export default function ConnectionsPage({
   useEffect(() => {
     if (!session) return
     let active = true
+    async function loadSharedProfiles() {
+      try {
+        const rows = await databaseRequest<SharedProfileRow[]>(
+          'shared_profile_snapshots?select=user_id,bio,visibility,snapshot,updated_at',
+        )
+        if (!active) return
+        setProfileTableMissing(false)
+        const map: Record<string, SharedProfileRow> = {}
+        for (const row of rows) {
+          map[row.user_id] = row
+        }
+        setFriendProfiles(map)
+        const mine = map[userId]
+        if (mine) {
+          setMyBio(mine.bio ?? '')
+          setMyVisibility({ ...DEFAULT_PROFILE_VISIBILITY, ...(mine.visibility ?? {}) })
+        }
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : ''
+        if (active && /shared_profile_snapshots|PGRST205|does not exist/i.test(msg)) {
+          setProfileTableMissing(true)
+        }
+      }
+    }
+    void loadSharedProfiles()
+    return () => {
+      active = false
+    }
+  }, [userId, connectionRefresh, session])
+
+  useEffect(() => {
+    if (!session) return
+    let active = true
     async function loadSharedPlans() {
       try {
         const [activityRows, goalRows] = await Promise.all([
@@ -208,10 +301,16 @@ export default function ConnectionsPage({
             }>
           >('shared_goals?select=id,owner_id,title,target,progress,streak,checked_date,shared_with&order=created_at.desc'),
         ])
-        const mine = await databaseRequest<Array<{ goal_id: string }>>(
-          `goal_checkins?select=goal_id&user_id=eq.${userId}&day=eq.${localDate()}`,
-        )
-        const checked = new Set(mine.map(row => row.goal_id))
+        // Keep goal_checkins isolated so a checkins error never hides shared goals or activities.
+        let checked = new Set<string>()
+        try {
+          const mine = await databaseRequest<Array<{ goal_id: string }>>(
+            `goal_checkins?select=goal_id&user_id=eq.${userId}&day=eq.${localDate()}`,
+          )
+          checked = new Set(mine.map(row => row.goal_id))
+        } catch {
+          checked = new Set()
+        }
         if (!active) return
         setActivities(current => {
           const shared = activityRows.map(row => ({
@@ -349,13 +448,36 @@ export default function ConnectionsPage({
         ...current,
       ])
       setActivityTitle('')
-      setShareActivity(false)
       showMessage(
         shareActivity && friends.length ? 'Activity shared with your friends.' : 'Activity saved to your LifeSync account.',
         'success',
       )
     } catch (error) {
       showMessage(error instanceof Error ? error.message : 'Could not save this activity.', 'error')
+    }
+  }
+
+  async function toggleShareActivityWithFriends(activity: GroupActivity) {
+    if (typeof activity.id !== 'string' || !friends.length) return
+    const allIds = friends.map(f => f.id)
+    const alreadyAll = allIds.every(id => activity.sharedWith?.includes(id))
+    const nextSharedWith = alreadyAll ? [] : allIds
+    try {
+      await databaseRequest<null>(`group_activities?id=eq.${activity.id}`, {
+        method: 'PATCH',
+        body: { shared_with: nextSharedWith },
+      })
+      setActivities(current =>
+        current.map(item => (item.id === activity.id ? { ...item, sharedWith: nextSharedWith } : item)),
+      )
+      showMessage(
+        nextSharedWith.length
+          ? `Shared "${activity.title}" with ${nextSharedWith.length} ${nextSharedWith.length === 1 ? 'friend' : 'friends'}.`
+          : `"${activity.title}" is now private.`,
+        'success',
+      )
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Could not update activity sharing.', 'error')
     }
   }
 
@@ -427,13 +549,36 @@ export default function ConnectionsPage({
         ...current,
       ])
       setGoalTitle('')
-      setShareGoal(false)
       showMessage(
         shareGoal && friends.length ? 'Goal shared with your friends.' : 'Goal saved to your LifeSync account.',
         'success',
       )
     } catch (error) {
       showMessage(error instanceof Error ? error.message : 'Could not save this goal.', 'error')
+    }
+  }
+
+  async function toggleShareGoalWithFriends(goal: SharedGoal) {
+    if (typeof goal.id !== 'string' || !friends.length) return
+    const allIds = friends.map(f => f.id)
+    const alreadyAll = allIds.every(id => goal.sharedWith?.includes(id))
+    const nextSharedWith = alreadyAll ? [] : allIds
+    try {
+      await databaseRequest<null>(`shared_goals?id=eq.${goal.id}`, {
+        method: 'PATCH',
+        body: { shared_with: nextSharedWith },
+      })
+      setGoals(current =>
+        current.map(item => (item.id === goal.id ? { ...item, sharedWith: nextSharedWith } : item)),
+      )
+      showMessage(
+        nextSharedWith.length
+          ? `Shared "${goal.title}" with ${nextSharedWith.length} ${nextSharedWith.length === 1 ? 'friend' : 'friends'}.`
+          : `"${goal.title}" is now private.`,
+        'success',
+      )
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Could not update goal sharing.', 'error')
     }
   }
 
@@ -479,6 +624,56 @@ export default function ConnectionsPage({
     } catch (error) {
       showMessage(error instanceof Error ? error.message : 'Could not remove this goal.', 'error')
     }
+  }
+
+  async function saveMyProfile(bio: string, visibility: ProfileVisibility) {
+    setMyBio(bio)
+    setMyVisibility(visibility)
+    localStorage.setItem('lifesync-profile-sharing', JSON.stringify({ bio, visibility }))
+    if (!session || !userId) {
+      setMyProfileOpen(false)
+      return
+    }
+    setSavingProfile(true)
+    const rawStats = readLocalProfileStats(goals.filter(g => g.sharedWith?.length).length)
+    const snapshot = buildSafeSnapshot(visibility, rawStats)
+    try {
+      await databaseRequest<SharedProfileRow[]>('shared_profile_snapshots?on_conflict=user_id', {
+        method: 'POST',
+        body: {
+          user_id: userId,
+          bio,
+          visibility,
+          snapshot,
+          updated_at: new Date().toISOString(),
+        },
+        prefer: 'resolution=merge-duplicates,return=representation',
+      })
+      setProfileTableMissing(false)
+      setFriendProfiles(prev => ({
+        ...prev,
+        [userId]: { user_id: userId, bio, visibility, snapshot },
+      }))
+      showMessage('Profile sharing settings saved.', 'success')
+      setMyProfileOpen(false)
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : ''
+      if (/shared_profile_snapshots|PGRST205|does not exist/i.test(msg)) {
+        setProfileTableMissing(true)
+        showMessage('Saved locally — run supabase/profiles_sharing.sql in Supabase to share with friends.', 'info')
+        setMyProfileOpen(false)
+      } else {
+        showMessage(msg || 'Could not save profile sharing settings.', 'error')
+      }
+    } finally {
+      setSavingProfile(false)
+    }
+  }
+
+  const friendHandle = (ownerId?: string) => {
+    if (!ownerId || ownerId === userId) return ''
+    const match = friends.find(f => f.id === ownerId)
+    return match ? `@${match.username}` : 'friend'
   }
 
   const syncLabel = !syncEnabled
@@ -594,6 +789,12 @@ export default function ConnectionsPage({
               )}{' '}
               {syncLabel}
             </span>
+            <button type="button" onClick={() => setMyProfileOpen(true)}>
+              <User size={12} /> My profile
+            </button>
+            <button type="button" onClick={() => setConnectionRefresh(v => v + 1)} title="Refresh friends and shared plans">
+              <RefreshCw size={12} /> Refresh
+            </button>
             <button type="button" onClick={() => setSharePayload({ kind: 'app' })}>
               <Share2 size={12} /> Invite
             </button>
@@ -638,13 +839,27 @@ export default function ConnectionsPage({
                 <div className="connection-friend-list">
                   {friends.map(friend => (
                     <div className="connection-friend" key={friend.id}>
-                      <span className="person-avatar">
-                        {(friend.display_name || friend.username).slice(0, 1).toUpperCase()}
-                      </span>
-                      <span className="connection-friend-name">
-                        <strong>{friend.display_name || friend.username}</strong>
-                        <small>@{friend.username}</small>
-                      </span>
+                      <button
+                        type="button"
+                        className="connection-friend-open"
+                        onClick={() => setViewingFriend(friend)}
+                        aria-label={`View ${friend.display_name || friend.username} profile`}
+                      >
+                        <span className="person-avatar">
+                          {(friend.display_name || friend.username).slice(0, 1).toUpperCase()}
+                        </span>
+                        <span className="connection-friend-name">
+                          <strong>{friend.display_name || friend.username}</strong>
+                          <small>@{friend.username}</small>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="connection-profile-pill"
+                        onClick={() => setViewingFriend(friend)}
+                      >
+                        Profile
+                      </button>
                       {confirmRemoveId === friend.id ? (
                         <div style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
                           <button
@@ -790,13 +1005,28 @@ export default function ConnectionsPage({
                             month: 'short',
                             day: 'numeric',
                           })}
-                          {activity.sharedWith?.length ? ` · Shared (${activity.sharedWith.length})` : ' · Private'}
+                          {activity.ownerId && activity.ownerId !== userId
+                            ? ` · From ${friendHandle(activity.ownerId)}`
+                            : activity.sharedWith?.length
+                              ? ` · Shared (${activity.sharedWith.length})`
+                              : ' · Private'}
                         </small>
                       </span>
+                      {typeof activity.id === 'string' && (!activity.ownerId || activity.ownerId === userId) && friends.length > 0 && (
+                        <button
+                          type="button"
+                          className={`connection-sync-friends-btn ${activity.sharedWith?.length ? 'is-shared' : ''}`}
+                          onClick={() => void toggleShareActivityWithFriends(activity)}
+                          title={activity.sharedWith?.length ? 'Make private' : 'Share with accepted friends'}
+                        >
+                          <Users size={11} />
+                          <span>{activity.sharedWith?.length ? 'Shared' : 'Share'}</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="connection-share-btn"
-                        aria-label={`Share ${activity.title}`}
+                        aria-label={`Invite link for ${activity.title}`}
                         title="Share via WhatsApp, Instagram, or link"
                         onClick={() =>
                           setSharePayload({
@@ -879,13 +1109,28 @@ export default function ConnectionsPage({
                           <h3>{goal.title}</h3>
                           <small className="tabular">
                             {goal.progress} / {goal.target} check-ins · {goal.streak}d streak
-                            {goal.sharedWith?.length ? ` · Shared (${goal.sharedWith.length})` : ' · Private'}
+                            {goal.ownerId && goal.ownerId !== userId
+                              ? ` · From ${friendHandle(goal.ownerId)}`
+                              : goal.sharedWith?.length
+                                ? ` · Shared (${goal.sharedWith.length})`
+                                : ' · Private'}
                           </small>
                         </div>
+                        {typeof goal.id === 'string' && (!goal.ownerId || goal.ownerId === userId) && friends.length > 0 && (
+                          <button
+                            type="button"
+                            className={`connection-sync-friends-btn ${goal.sharedWith?.length ? 'is-shared' : ''}`}
+                            onClick={() => void toggleShareGoalWithFriends(goal)}
+                            title={goal.sharedWith?.length ? 'Make private' : 'Share with accepted friends'}
+                          >
+                            <Users size={11} />
+                            <span>{goal.sharedWith?.length ? 'Shared' : 'Share'}</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="connection-share-btn"
-                          aria-label={`Share goal ${goal.title}`}
+                          aria-label={`Invite link for goal ${goal.title}`}
                           title="Share via WhatsApp, Instagram, or link"
                           onClick={() =>
                             setSharePayload({
@@ -944,6 +1189,34 @@ export default function ConnectionsPage({
         <p className={`connection-status is-${messageTone}`} role={messageTone === 'error' ? 'alert' : 'status'}>
           {message}
         </p>
+      )}
+
+      {myProfileOpen && (
+        <MyProfileModal
+          displayName={accountLabel}
+          username={userHandle}
+          initialBio={myBio}
+          initialVisibility={myVisibility}
+          rawStats={readLocalProfileStats(goals.filter(g => g.sharedWith?.length).length)}
+          saving={savingProfile}
+          tableMissing={profileTableMissing}
+          onSave={saveMyProfile}
+          onClose={() => setMyProfileOpen(false)}
+        />
+      )}
+
+      {viewingFriend && (
+        <FriendProfileModal
+          friend={viewingFriend}
+          profileRow={friendProfiles[viewingFriend.id]}
+          sharedGoals={goals.filter(
+            g => g.ownerId === viewingFriend.id || g.sharedWith?.includes(viewingFriend.id),
+          )}
+          sharedActivities={activities.filter(
+            a => a.ownerId === viewingFriend.id || a.sharedWith?.includes(viewingFriend.id),
+          )}
+          onClose={() => setViewingFriend(null)}
+        />
       )}
 
       <ShareInviteModal
